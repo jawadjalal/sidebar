@@ -8,7 +8,9 @@ A sidebar for agent apps where you talk to one agent, the Captain, and it plans 
 
 React is the only dependency. MIT. It is the sibling of [composer](https://github.com/jawadjalal/composer) and shares its Captain vocabulary and its `--captain-*` design tokens.
 
-![The composer and the sidebar as one app](media/still-composer.png)
+![The Captain at the top, an approval waiting in Needs you, the mission's swarm below](media/still-sidebar.png)
+
+The 16:9 film: [media/captain-sidebar-16x9.mp4](media/captain-sidebar-16x9.mp4). The T3 example with an approval waiting: [media/still-t3.png](media/still-t3.png).
 
 ## Install
 
