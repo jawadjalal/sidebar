@@ -23,7 +23,7 @@ const LANE = {
 };
 const FOLLOW = { delegating: 1, waiting: 1, reviewing: 1, merging: 1 };
 const CSS = `.lk{display:flex;flex-direction:column;min-height:0;flex:1}.lk-t{flex:1;min-height:0;display:flex;flex-direction:column}.lk-t>.ckt{flex:1;min-height:0}
-.lk-c{flex:none;padding:0 0 18px}.lk .ckt-st svg{display:none}.lk-helm{display:inline-flex;width:15px;height:15px;flex:none}.lk-helm .cs-helm{width:15px;height:15px}`;
+.lk-c{flex:none;padding:0 0 18px}.lk .ckt-st svg{display:none}.lk-helm{display:inline-flex;width:15px;height:15px;flex:none;color:var(--ck-ink)}.lk-helm .cs-helm{width:15px;height:15px}.lk-cm{display:inline-flex}.lk .ck-cap .ic .cs-helm{width:15px;height:15px;color:currentColor}`;
 
 export function linkComposer(host, sim, o = {}) {
   const K = window.ComposerKit;
@@ -38,6 +38,9 @@ export function linkComposer(host, sim, o = {}) {
     runFor: 0,
   });
   const roots = new Set(), live = new Map(), seen = new Set();
+  // the composer's Captain control wears the same mark; it is put back if the composer redraws the control
+  const capMark = () => { const b = host.querySelector('.ck-cap'), ic = b && b.querySelector('.ic'); if (!ic || ic.querySelector('.cs-helm, .lk-cm') || !/Captain/.test(b.textContent)) return; const sp = document.createElement('span'); sp.className = 'lk-cm'; ic.replaceChildren(sp); const r = createRoot(sp); roots.add(r); r.render(h(Helm, { s: 'idle', size: 15 })); };
+  capMark(); const mo = new MutationObserver(capMark); mo.observe(host.querySelector('.lk-c'), { childList: true, subtree: true });
   // the thread's Captain wears the same mark as the sidebar's, moving with the same states
   function helmIn(turn) {
     const who = turn.el.querySelector('.ckt-who'), span = document.createElement('span');
@@ -95,6 +98,6 @@ export function linkComposer(host, sim, o = {}) {
     autonomy(a) { if (composer.captain && composer.captain.autonomy !== a) composer.setCaptain({ autonomy: a }); },
     setTheme(t) { composer.setTheme(t); thread.setTheme(t); },
     look(l) { composer.look(l); },
-    destroy() { off(); roots.forEach(r => r.unmount()); composer.destroy(); thread.destroy(); host.innerHTML = ''; },
+    destroy() { off(); mo.disconnect(); roots.forEach(r => r.unmount()); composer.destroy(); thread.destroy(); host.innerHTML = ''; },
   };
 }

@@ -117,3 +117,15 @@ export const STATES: Record<CaptainState, string>;
 export const TYPES: Record<string, [string, string, string]>;
 /** The component's stylesheet, for server rendering. It is also injected on first mount. */
 export const CSS: string;
+
+/** The Captain's mark: one at the centre and six around it, with one motion per state. `at` (ms) draws a still pose. */
+export function Helm(props: { s?: CaptainState; size?: number; at?: number }): ReactElement;
+/** A pose of the mark: [core scale, then radius, scale and opacity for each of the six]. Pure, for recordings. */
+export function pose(state: CaptainState, msInState: number, pageMs: number): number[];
+export type IconName = 'search' | 'panel' | 'updown' | 'chev' | 'more' | 'plus' | 'check' | 'x' | 'ask' | 'stamp' | 'clash' | 'pause' | 'play' | 'stop' | 'warn' | 'clock';
+/** An interface icon: 24 px grid, 1.5 px stroke. */
+export function Ic(props: { i: IconName; s?: number }): ReactElement;
+export const ICONS: IconName[];
+/** The two springs every motion uses, as CSS linear() easings. */
+export const SPRING: string;
+export const BOUNCE: string;

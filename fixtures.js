@@ -173,7 +173,9 @@ export function createSim(o = {}) {
     addMission(title, mo = {}) {
       const kw = String(title).toLowerCase(), base = ['research', 'build', 'build', 'tests', 'review'];
       for (const [re, t] of [[/test|flak/, 'tests'], [/secur|cve|auth|key/, 'security'], [/doc|guide|changelog/, 'docs'], [/design|page|ui|empty/, 'design'], [/ship|deploy|launch/, 'ship']]) if (re.test(kw)) base.push(t);
-      const pool = (mo.types && mo.types.length ? mo.types : base).filter(t => S.roster.includes(t)), n = Math.max(1, mo.size || 12);
+      // the brief picks the lanes; types, when given, only limits which kinds may run
+      let pool = base.filter(t => S.roster.includes(t) && (!mo.types || !mo.types.length || mo.types.includes(t))); if (!pool.length) pool = (mo.types && mo.types.length ? mo.types : TYPES).slice();
+      const n = Math.max(1, mo.size || 12);
       const m = { id: 'm' + ++S.seq, title: String(title).replace(/\s+/g, ' ').trim().replace(/^./, c => c.toUpperCase()).replace(/[.!]$/, ''), phase: 'thinking', t: 0, cost: 0, paused: false, recs: [], out: null, v: 0, agents: [] };
       m.recs = Array.from({ length: n }, (_, k) => { const t = pool[k % pool.length]; return { id: name(t), type: t, state: 'queued', step: '', ms: 0, delay: k * (1600 / n) + rand() * 160, dur: (mo.dur || 9000) + rand() * (mo.spread ?? 12000), need: 0, fail: rand() < .06 ? .3 + rand() * .4 : 0, failT: 0, obj: null }; });
       S.missions = [m, ...S.missions]; dirty = true; step(0);

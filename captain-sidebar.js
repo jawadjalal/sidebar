@@ -170,7 +170,7 @@ function Ring({ m, c, s = 14 }) {
   const p = k === 'done' ? 1 : c.n ? c.done / c.n : 0;
   return h('svg', { className: 'cs-rg', 'data-k': k, width: s, height: s, viewBox: '0 0 16 16', 'aria-hidden': true },
     h('circle', { className: 'tr', cx: 8, cy: 8, r: 6 }),
-    plan ? null : h('circle', { className: 'pr', cx: 8, cy: 8, r: 6, strokeDasharray: RC, style: { strokeDashoffset: RC * (1 - p) } }),
+    plan ? null : h('circle', { className: 'pr', cx: 8, cy: 8, r: 6, transform: 'rotate(-90 8 8)', strokeDasharray: RC, style: { strokeDashoffset: RC * (1 - p) } }),
     k === 'needs' || k === 'failed' ? h('circle', { key: k, className: 'dot', cx: 8, cy: 8, r: 2.2 })
       : k === 'paused' ? h('path', { className: 'pz', d: 'M6.6 6.1v3.8M9.4 6.1v3.8' })
       : k === 'done' ? h('path', { key: 'ck', className: 'ck', d: 'M5.5 8.2 7.2 9.9 10.5 6.3', pathLength: 1 }) : null);
@@ -572,8 +572,8 @@ font:400 13px/1.35 var(--cs-font,Inter,ui-sans-serif,system-ui,-apple-system,'Se
 .cs-r:hover,.cs-r:focus-visible,.cs-r[aria-current]{background:var(--cs-hv)}
 .cs-cap{padding:4px 8px 6px}
 .cs-cr{gap:9px;min-height:38px}
-.cs-helm{display:block;flex:none;color:var(--cs-ink);overflow:visible}.cs-helm .c,.cs-helm .k{fill:currentColor;transition:fill .35s}
-.cs-helm[data-s=asking] :is(.c,.k0){fill:var(--at)}.cs-helm[data-s=done] .c{fill:var(--grn)}.cs-helm[data-s=offline] .c{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.5}.cs-helm[data-s=paused] .c{opacity:.6}
+.cs-helm{display:block;flex:none;overflow:visible}.cs .cs-helm{color:var(--cs-ink)}.cs-helm .c,.cs-helm .k{fill:currentColor;transition:fill .35s}
+.cs-helm[data-s=asking] :is(.c,.k0){fill:var(--at,var(--a,#2F5BFF))}.cs-helm[data-s=done] .c{fill:var(--grn,#1E8A4C)}.cs-helm[data-s=offline] .c{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.5}.cs-helm[data-s=paused] .c{opacity:.6}
 .cs-cn{font-weight:550}
 .cs-st{display:inline-flex;align-items:center;gap:6px;color:var(--cs-i2);min-width:0;white-space:nowrap}
 .cs-cap[data-s=asking] .cs-st{color:var(--at)}
@@ -597,9 +597,9 @@ font:400 13px/1.35 var(--cs-font,Inter,ui-sans-serif,system-ui,-apple-system,'Se
 .cs-qr .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .cs-mr .cs-rg{align-self:flex-start;margin-top:2px}
 .cs-rg{display:block;flex:none;fill:none;stroke-width:1.6;stroke-linecap:round;overflow:visible}.cs-rg .tr{stroke:var(--cs-tk)}
-.cs-rg .pr{stroke:var(--cs-ink);transform:rotate(-90deg);transform-origin:8px 8px;transition:stroke-dashoffset .8s var(--spr),stroke .3s}
-.cs-rg[data-k=plan] .tr{stroke:var(--cs-i3);stroke-dasharray:2.4 2.3;transform-origin:8px 8px;animation:cs-spin 6s linear infinite}@keyframes cs-spin{to{transform:rotate(360deg)}}
-.cs-rg .dot{fill:var(--at);stroke:none;transform-origin:8px 8px;animation:cs-dot .5s var(--bnc) backwards}.cs-rg[data-k=failed] .dot{fill:var(--red)}@keyframes cs-dot{from{transform:scale(0)}}
+.cs-rg .pr{stroke:var(--cs-ink);transition:stroke-dashoffset .8s var(--spr),stroke .3s}
+.cs-rg[data-k=plan] .tr{stroke:var(--cs-i3);stroke-dasharray:2.4 2.31;animation:cs-dash 1.4s linear infinite}@keyframes cs-dash{to{stroke-dashoffset:-9.42}}
+.cs-rg .dot{fill:var(--at);stroke:none;transform-box:fill-box;transform-origin:center;animation:cs-dot .5s var(--bnc) backwards}.cs-rg[data-k=failed] .dot{fill:var(--red)}@keyframes cs-dot{from{transform:scale(0)}}
 .cs-rg .pz{stroke:var(--cs-i2);stroke-width:1.5}.cs-rg[data-k=done] :is(.pr,.ck){stroke:var(--grn)}.cs-rg .ck{stroke-width:1.5;stroke-linejoin:round;stroke-dasharray:1;animation:cs-draw .45s .15s var(--spr) backwards}@keyframes cs-draw{from{stroke-dashoffset:1}}
 .cs-num{display:inline-block;animation:cs-num .42s var(--spr) backwards}@keyframes cs-num{from{opacity:0;transform:translateY(.5em)}}
 .cs-sw{display:block;flex:none;margin-left:6px}
