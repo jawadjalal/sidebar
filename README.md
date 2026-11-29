@@ -1,163 +1,158 @@
 # Captain sidebar
 
-A sidebar for agent apps where you talk to one agent, the Captain, and it plans the work and runs swarms of agents for you. The Captain sits at the top with its live state. Below it are what needs you, the missions with their swarms, and the history. The footer holds a live cost meter and the autonomy setting; the agent roster shows there too with `showRoster`. It works collapsed or expanded, in light and dark, and becomes a bottom sheet on phones down to 360px. You can drive it from the keyboard.
+A sidebar for agent apps where you talk to one agent, the Captain, and it plans the work and runs swarms of agents for you. The Captain sits at the top with its live state. Below it are what needs you, the missions with their swarms, and the history. The footer holds the budget and the autonomy setting. It works expanded or collapsed to a rail, in light and dark, and becomes a bottom sheet on phones. You can use all of it from the keyboard.
 
-Live playground: https://captain-sidebar.vercel.app
+- Docs: https://captain-sidebar.vercel.app/docs
+- Playground: https://captain-sidebar.vercel.app
+- A working app: [`examples/t3`](examples/t3), a stock create-t3-app with a Captain chat on the Vercel AI SDK
 
-One file, React only. MIT. It is the sibling of [composer](https://github.com/jawadjalal/composer) and shares its Captain vocabulary: the same states, autonomy levels, agent types and pixel agent marks. The playground runs the real composer in the main panel: what you send the Captain there becomes a mission in the sidebar.
+React is the only dependency. MIT. It is the sibling of [composer](https://github.com/jawadjalal/composer) and shares its Captain vocabulary and its `--captain-*` design tokens.
 
-![The composer and the sidebar as one app: a new mission at the top, its swarm running, the Captain's plan in the thread](media/still-composer.png)
-
-![The Captain's mark in each state, six frames each, and the interface icons at 16, 20 and 24 px](media/still-marks.png)
-
-![Dark, with 1,000 agents in 50 missions](media/still-dark.png)
-
-Watch the 16:9 film: [captain-sidebar-16x9.mp4](media/captain-sidebar-16x9.mp4). The board of the mark's states is `demo/marks.html`.
-
-## What is in it
-
-- **The Captain:** always at the top, one click or ⌘J away. Its mark is one at the centre and six around it, the Captain and the agents it sends out, and each state has one small motion: the core breathes while it thinks, the six appear one by one while it plans, fly out while it delegates, glow on their own clocks while it waits, one steps out in your accent when it waits on you, a light passes over them while it reviews, they fold into the core while it merges, and it bounces once when it is done. A timer shows how long it has been in that state, and the line it is working on types itself in.
-- **Needs you:** questions, approvals and conflicts between agents, above everything else. Each one carries its answers as buttons. It is the only place the accent colour appears.
-- **Missions:** each mission has a ring that fills as its agents finish, and its swarm as a small matrix with one cell per agent, plus a line like "14 agents, 6 done, 1 needs you" whose numbers roll when they change. Done cells are grey, working cells take the agent's colour and shimmer, needs-you cells take the accent, and a cell pops when its agent changes state. Open a mission to see every agent, the step it is on and how long it has run, and to pause it, add agents or stop it. Right-click a mission, or press `.`, for its menu.
-- **History:** past missions with their outcome, agents and cost. ⌘K searches missions, agents, history and actions.
-- **Footer:** the eight agent types with how many of each are working (click to choose which the Captain may use), the budget with its cap (it warns at 80%), and autonomy: Ask, On risk, Full.
-- **Layouts:** a 296px panel, a 60px rail (⌘\\), and a bottom sheet under 640px that follows your finger and snaps to peek, half and full. Light, dark or auto; compact, regular or comfy; one accent colour; glass from 0 to 1.
-
-## Motion
-
-Every motion runs on two springs (`SPRING` and `BOUNCE`, exported as CSS `linear()` easings) and one shared clock, so a recording can step it frame by frame. Buttons press in and spring back. A mission opens on a spring and its agents arrive in a short stagger; when agents reorder, their rows slide to their new places, and a row that finishes flashes once. A new mission or a new question opens by its own height, so the list below slides down instead of jumping; an answered question folds away. ⌘K drops in on the bouncy spring and its results stagger. Collapsing to the rail springs the width and staggers the rail in. Switching themes crossfades every colour, because the colour tokens are registered with `@property`. `prefers-reduced-motion` turns all of it off, and the Captain's mark then holds a still pose for each state.
-
-The icons are one set on a 24 px grid with one 1.5 px stroke and round ends, drawn for 16, 20 and 24 px. The agent marks stay pixel marks, shared with composer.
-
-## With the composer
-
-`demo/composer-link.js` joins [composer](https://github.com/jawadjalal/composer) (pinned to `a548dd2`) to the sidebar. You write to the Captain in the composer; the brief becomes a mission at the top of the sidebar and its swarm runs there. The Captain's thread follows it: it thinks, posts its plan, and says what an agent asks you, what you answered in the sidebar, and when it merged. The thread's Captain wears the same animated mark as the sidebar's.
-
-```js
-import { loadComposer, linkComposer } from './demo/composer-link.js';
-await loadComposer();
-const link = linkComposer(document.querySelector('#main'), sim, { theme: 'light' });
-// pass the sidebar's answers back so the Captain can say what happens next
-<CaptainSidebar {...data} onResolve={(q, a) => { sim.resolve(q, a); link.answered(q, a); }} />
-```
-
-## Try it
-
-```sh
-git clone https://github.com/jawadjalal/sidebar
-cd sidebar
-npx serve .
-```
-
-`index.html` is the playground. Tell the Captain what you need in the composer, then pick the data (a live demo, 1,000 agents in 50 missions, or one swarm of 1,000), put it in any state, change the theme, layout, density, accent and glass, then copy the code for React or plain HTML. The data in the playground is a simulation: a scripted, seeded engine, and no model is called.
+![The composer and the sidebar as one app](media/still-composer.png)
 
 ## Install
 
-From GitHub (it is not on npm):
+With shadcn, the sidebar and the AI SDK adapter go into `components/captain/`:
 
 ```sh
-npm i github:jawadjalal/sidebar
+npx shadcn@latest add https://captain-sidebar.vercel.app/r/captain-ai-sdk.json
 ```
 
-```jsx
-import { CaptainSidebar } from 'captain-sidebar';
+To install only the sidebar, use `r/captain-sidebar.json`. To get the CSS as a file plus a Tailwind v4 theme, use `r/captain-sidebar-css.json`.
+
+The files are plain ES modules with `.d.ts` types next to them. They work in TypeScript projects with `checkJs` on, and in JavaScript projects too. To copy them by hand instead, take `captain-sidebar.js` and `captain-core.js`, then optionally their `.d.ts` files and `adapters/ai-sdk.js`. It is not on npm yet.
+
+## Use it
+
+```tsx
+'use client';
+import { CaptainSidebar } from '@/components/captain/captain-sidebar';
 
 <CaptainSidebar
-  captain={{ state: 'planning', line: '14 agents in 6 lanes', since: Date.now() }}
+  captain={{ state: 'delegating', line: 'Running 12 agents on passkeys', since }}
   missions={missions}
   queue={queue}
   history={history}
-  budget={{ spent: 18.4, cap: 50 }}
+  budget={{ spent: 8.4, cap: 50 }}
   autonomy="ask"
-  theme="auto"
-  onResolve={(item, answer) => captain.answer(item.id, answer)}
-  onMissionAction={(id, action) => captain.mission(id, action)}
-  onAutonomyChange={setAutonomy}
-  onOpen={(kind, id) => router.push(`/${kind}/${id}`)}
+  onResolve={(item, answer) => api.answer(item.id, answer)}
+  onMissionAction={(id, action) => api.mission(id, action)}
 />
 ```
 
-Or with no build step, from jsDelivr with an import map (the playground's HTML export writes this for you):
+With the Vercel AI SDK, `useCaptainChat` turns `useChat` into the sidebar's props:
 
-```html
-<script type="importmap">{"imports": {
-  "react": "https://esm.sh/react@18.3.1",
-  "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
-  "captain-sidebar": "https://cdn.jsdelivr.net/gh/jawadjalal/sidebar@main/captain-sidebar.js"
-}}</script>
+- Each user message becomes a mission.
+- Each tool call becomes an agent.
+- Each approval request waits in Needs you. Answering it calls `addToolApprovalResponse`.
+
+```tsx
+const chat = useChat({ transport: new DefaultChatTransport({ api: '/api/chat' }), sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses });
+const captain = useCaptainChat(chat);
+<CaptainSidebar {...captain} />
 ```
 
-Types are in `captain-sidebar.d.ts`. The code the playground exports was checked: `tsc -b` and `vite build` pass in a fresh Vite React TypeScript project, with React 18.3 and with React 19.1.
+To rearrange the sidebar, compose its parts. You can leave parts out, reorder them, or add your own sections:
 
-## Data
-
-The sidebar is controlled: you pass what your Captain knows, and it calls you back when someone acts.
-
-```ts
-captain:  { state, line?, since? }
-missions: [{ id, title, state, paused?, cost?, agents: [{ id, type, state, step?, ms? }] }]
-queue:    [{ id, kind: 'question' | 'approval' | 'conflict', title, options?, from?, vs?, mission?, at? }]
-history:  [{ id, title, outcome: 'merged' | 'shipped' | 'stopped' | 'failed', agents?, cost?, at }]
-budget:   { spent, cap }
+```tsx
+<Sidebar.Root {...data}>
+  <Sidebar.Captain />
+  <Sidebar.Content>
+    <Sidebar.Queue limit={3} />
+    <Sidebar.Section title="Pinned">…</Sidebar.Section>
+    <Sidebar.Missions />
+  </Sidebar.Content>
+  <Sidebar.Footer />
+</Sidebar.Root>
 ```
 
-Agent `state` is `queued`, `working`, `needs`, `failed` or `done`. Agent `type` is one of `review`, `tests`, `build`, `research`, `security`, `docs`, `design` or `ship`, each with its own mark and colour, or any other string, which gets a stable mark and colour from its name.
+`captain-core.js` is the headless core:
 
-Give a mission a new object only when something in it changes. The sidebar then re-renders only what changed: a closed mission re-renders only when one of its agents changes state.
+- State, with controlled and uncontrolled props (`open`, `collapsed`, `searchOpen`, `historyOpen`).
+- Keyboard handling.
+- ⌘K search.
+- Screen-reader announcements.
 
-## Every state is a fixture
+It has no markup and no styles. The [docs](https://captain-sidebar.vercel.app/docs) list every part, prop and type, plus theming, accessibility and recipes.
 
-```js
-import { fixture, FIXTURES, createSim } from 'captain-sidebar/fixtures';
+## What is in it
 
-<CaptainSidebar {...fixture('asking')} />          // or 'over budget', 'offline', 'empty', 'swarm of 1,000', …
-const sim = createSim({ seed: 7 });                // a scripted, deterministic simulation
-sim.subscribe(setData); sim.start();               // or sim.step(33) frame by frame
-```
+- **The Captain.** It sits at the top as the sidebar's hero: a 48 px mark, its name, its live state with a timer, and the line it is working on.
+  - The mark is one dot at the centre with six around it: the Captain and the agents it sends out.
+  - Each state has one small motion.
+- **Needs you.** Questions, approvals and conflicts, with their answers as buttons. It is the only place the accent colour appears.
+- **Missions.** Each mission shows its swarm as a square of cells, one per agent, and a line such as "1 needs you" or "6 of 14 done". Open one to see every agent, the step it is on and how long it has run.
+- **History.** Finished missions with their outcome. ⌘K searches missions, agents, history and actions.
+- **Footer.** The budget and the autonomy setting, each shown only when your app supplies it. Use `showRoster` to add the roster of agent types.
+- **Layouts.**
+  - A 296 px panel.
+  - A 64 px rail (⌘\\).
+  - A bottom sheet under 640 px that follows your finger.
 
-`FIXTURES` lists all of them: live, thinking, planning, delegating, waiting, asking, reviewing, merging, done, idle, empty, paused, offline, over budget, busy queue, swarm of 1,000.
+## Theming
 
-## Keys
+Every value is a CSS variable from the shared Captain tokens (`--captain-ink`, `--captain-band`, `--captain-accent`, the type scale, spacing, radii, shadows, motion). The sidebar injects `tokens.css` only if your page has not defined them, so your values win.
 
-| | |
+`tailwind.css` maps the tokens into a Tailwind v4 theme (`bg-captain-band`, `text-captain-ink-2`, …). `captain-sidebar.css` with `injectStyles={false}` suits a strict CSP or a bundled stylesheet.
+
+## Accessibility
+
+Each part follows its standard ARIA pattern:
+
+| Part | Pattern |
 |---|---|
-| ⌘K | Search missions, agents, history and actions |
-| ⌘J | Open the Captain |
-| ⌘\\ | Collapse or expand |
-| ↑ ↓ | Move between rows |
-| → ← | Open or close a mission |
-| . | The focused mission's menu |
-| Esc | Close a menu or the search |
+| The sidebar | A named `nav` landmark, with an `h2` heading for each section |
+| Missions and history | Disclosure buttons |
+| ⌘K | A modal dialog with a combobox and a grouped listbox |
+| Menus | `menuitemradio` and `menuitemcheckbox` items; focus returns to the button that opened them |
+| Live changes | A polite `log` announces the Captain's state, what needs you, and missions that finish |
 
-## Performance, measured
+You can reach everything from the keyboard:
 
-Measured on 29 Nov 2026 in headless Chromium on a 2 vCPU Linux box with no GPU, so everything is drawn in software. Each run is 10 seconds of real time on the deployed playground with the simulation updating 10 times a second. The script is `demo/perf.mjs`.
+- ⌘K, ⌘J and ⌘\\.
+- Arrow keys, Home and End to move.
+- Left and Right to fold a mission. They swap in right-to-left layouts.
+- Shift F10 or `.` for a mission's menu.
 
-**With glass off (`glass={0}`), one sidebar:**
+Right-to-left is supported throughout, through logical CSS properties. Reduced motion stops every animation.
 
-| Data | fps | p95 frame | Frames over 20 ms | Update per tick |
-|---|---|---|---|---|
-| Empty page (the box's ceiling) | 59.9 | 16.8 ms | 2 of 599 | |
-| Live demo, 26 agents in 3 missions | 60.1 | 16.7 ms | 0 of 601 | 3.2 ms |
-| 1,000 agents in 50 missions | 58.6 | 16.8 ms | 11 of 586 | 3.7 ms |
-| One swarm of 1,000 agents, scrolled the whole time | 59.7 | 16.8 ms | 4 of 597 | 4.2 ms |
+## Quality
 
-"Update per tick" runs from the simulation's event to React's commit, for the whole playground page. A mission with 1,000 agents keeps 16 agent rows in the DOM, whatever its size.
+CI runs on every pull request (`.github/workflows/ci.yml`):
 
-**With glass on (the default, 0.6), the same box:** 28 to 34 fps for the same data. Backdrop blur in a software compositor is redrawn on every frame in which anything inside the panel changes. With CSS that turns the blur off and nothing else, 1,000 agents measured 60.0 fps; turning the grain overlay and the animations off instead did not help. On a machine with a GPU the blur is composited on the GPU, but I have not measured that. So: keep glass for normal use, and use `glass={0}` for very large swarms or machines without a GPU. `prefers-reduced-transparency` turns the blur off too.
+- **Types.** `tsc`, including tests that wrong usage fails to compile.
+- **Unit tests.** Vitest in jsdom, for the core, the adapter, rendering, keyboard, controlled props, composition, and server rendering with hydration.
+- **e2e and axe.** Playwright with axe on the sidebar in light and dark; in panel, rail and sheet layouts; with five fixtures each; in right-to-left; with ⌘K and the menus open; and on the docs page. It also checks a full keyboard path, reduced motion and the phone width.
+- **Size budget.** The build fails over budget.
+- **Generated files.** A check that they are current.
+- **The T3 example.** It runs from a clean checkout to a working chat, and the run is timed.
 
-**Size:** the core is one file, `captain-sidebar.js`: 64 KB of source, 51.1 KB minified (esbuild), **17.5 KB gzipped** and 16.0 KB with brotli. That includes the CSS, every icon, the Captain's mark and the motion. Its only dependency is React (18 or 19).
+Measured for this release:
 
-**After the motion pass (29 Nov, same box, glass off, with the composer on the page):** live demo 60.0 fps (1 of 600 frames over 20 ms); 1,000 agents in 50 missions 57.2 fps, p95 33.2 ms, 29 of 572 frames over 20 ms, update 9.2 ms per tick (up from 3.7 ms); one swarm of 1,000, scrolled, 57.6 fps. The table above is from before it.
+- **Unit tests:** 48 passing.
+- **e2e:** 31 passing, with zero axe violations.
+- **Size, gzipped:** the styled sidebar with its core is 22.3 KB (19.9 KB brotli). The core alone is 3.1 KB and the adapter 2.6 KB. The sidebar includes the CSS, the tokens, the icons and the Captain's mark.
+
+## Develop
+
+```sh
+npm install
+npm test          # unit
+npm run e2e       # Playwright and axe (serves the repo on :4173)
+npm run typecheck
+npm run size
+npm run build     # regenerates the CSS, the Tailwind theme, the registry and the example's copies
+npx changeset     # describe your change
+```
+
+`index.html` is the playground. It runs the real composer, pinned to composer main `8ca9c7d`, next to the sidebar on a scripted simulation (`fixtures.js`); no model is called. `docs/` is the docs site and `e2e/page.html` the bare test page.
 
 ## Not done yet
 
-- **The update cost with 1,000 agents rose from 3.7 to 9.2 ms per tick** after the motion pass; I have not profiled where it went yet.
-
-- **60 fps with glass on, measured on a GPU.** I only measured on a GPU-less render box. There, glass costs about half the frame rate; with glass off, 1,000 agents hold 60 fps.
-- **A phone measurement.** The bottom sheet was checked at 360px in a desktop browser with pointer events. It was not tried on a real phone.
-- **Real agents.** All data here is a scripted simulation. Connecting a real Captain's event stream is up to you: the props are plain objects.
-- **npm.** It installs from GitHub, like composer.
+- **A real phone.** The sheet was checked at 360 px in desktop Chromium only.
+- **Glass on a GPU.** On the GPU-less render box, glass costs about half the frame rate. With glass off, 1,000 agents in 50 missions ran at 57 fps.
+- **npm.** Not published.
+- **TypeScript source.** The source is JavaScript with hand-written `.d.ts` files, and type tests check them against real usage. A `.tsx` port would let the types be checked against the code itself.
 
 ## License
 

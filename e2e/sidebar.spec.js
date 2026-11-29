@@ -34,7 +34,7 @@ test('docs page: zero axe violations, light and dark', async ({ page }) => {
   }
 });
 
-test('keyboard: the whole sidebar without a mouse',, async ({ page }) => {
+test('keyboard: the whole sidebar without a mouse', async ({ page }) => {
   await open(page, 'fixture=asking');
   await page.keyboard.press('ControlOrMeta+j');
   await expect(page.getByRole('button', { name: /^Captain\b/ })).toBeFocused();

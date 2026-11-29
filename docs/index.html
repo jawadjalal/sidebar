@@ -38,7 +38,7 @@ p code,li code,td code{padding:1px 4px;border-radius:4px;background:var(--wl)}
 .code{position:relative;margin:12px 0 20px}
 pre{margin:0;padding:16px 18px;border-radius:10px;background:var(--wl);box-shadow:var(--ws);overflow:auto}
 pre code{font-size:12.5px;line-height:1.65;white-space:pre}
-pre .c{color:var(--i3)}
+pre .c{color:var(--i2)}
 .copy{position:absolute;top:8px;inset-inline-end:8px;height:28px;padding:0 10px;border:0;border-radius:6px;background:var(--win);color:var(--i2);font:500 12px var(--captain-font);cursor:pointer;box-shadow:0 0 0 .5px var(--ln)}
 .copy:hover{color:var(--ink)}
 .cap{font-size:13px;color:var(--i3);margin:-12px 0 20px}
@@ -327,6 +327,7 @@ import { createRoot } from 'react-dom/client';
 import { CaptainSidebar } from '../captain-sidebar.js';
 import { createSim } from '../fixtures.js';
 for (const b of document.querySelectorAll('.code')) {
+  const pre = b.querySelector('pre'); pre.tabIndex = 0; pre.setAttribute('aria-label', 'Code');
   const btn = document.createElement('button'); btn.className = 'copy'; btn.type = 'button'; btn.textContent = 'Copy';
   btn.onclick = async () => { try { await navigator.clipboard.writeText(b.querySelector('code').innerText); btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy'), 1400); } catch {} };
   b.appendChild(btn);
