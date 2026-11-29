@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Times the T3 example from a clean checkout to a working Captain chat, the way a person would set it up:
 # install, add the Captain from the shadcn registry, start the dev server, send a brief, approve in the sidebar.
-#   REGISTRY_URL  where `shadcn add` installs from (default https://captain-sidebar.vercel.app)
+#   CAPTAIN_REGISTRY_URL  where `shadcn add` installs from (default https://captain-sidebar.vercel.app)
 #   MODE          dev (default, `npm run dev`) or prod (`next build` then `next start`)
 # The browser check (scripts/t3-check.mjs) needs the repo's own dev dependencies; that setup is not timed.
 set -euo pipefail
-REG=${REGISTRY_URL:-https://captain-sidebar.vercel.app}
+REG=${CAPTAIN_REGISTRY_URL:-https://captain-sidebar.vercel.app}
 MODE=${MODE:-dev}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 APP="$ROOT/examples/t3"

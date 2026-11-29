@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rd = p => readFileSync(join(root, p), 'utf8');
 const pkg = JSON.parse(rd('package.json'));
-const SITE = process.env.REGISTRY_URL || 'https://captain-sidebar.vercel.app';
+const SITE = process.env.CAPTAIN_REGISTRY_URL || 'https://captain-sidebar.vercel.app';
 const { CSS } = await import('../captain-sidebar.js');
 const out = {};
 
