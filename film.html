@@ -12,7 +12,7 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
 body{--g0:#ECECEA;--win:#FAFAF9;--ink:#171717;--i2:#6F6F6D;--sh:0 0 0 .5px rgba(0,0,0,.08),0 40px 120px -50px rgba(0,0,0,.4);background:var(--g0);color:var(--ink);font:400 13px/1.4 var(--captain-font,'Instrument Sans',ui-sans-serif,system-ui,sans-serif);letter-spacing:-.006em;-webkit-font-smoothing:antialiased;transition:background-color .7s cubic-bezier(.3,.8,.2,1)}
 body.dark{--g0:#0B0B0C;--win:#141415;--ink:#EDEDEB;--i2:#9D9D9A;--sh:0 0 0 .5px rgba(255,255,255,.07),0 40px 120px -40px rgba(0,0,0,.9)}
 #world{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0}
-.win{position:absolute;left:240px;top:150px;width:1440px;height:900px;border-radius:18px;background:var(--win);box-shadow:var(--sh);overflow:hidden;transition:background-color .7s cubic-bezier(.3,.8,.2,1),box-shadow .7s}
+.win{position:absolute;left:240px;top:150px;width:1440px;height:720px;border-radius:18px;background:var(--win);box-shadow:var(--sh);overflow:hidden;transition:background-color .7s cubic-bezier(.3,.8,.2,1),box-shadow .7s}
 .host{position:absolute;left:8px;top:8px;bottom:8px;z-index:2}
 .main{position:absolute;inset:0;padding:22px 48px 0 var(--pad,352px);display:flex;flex-direction:column;transition:padding .56s linear(0,.009 1%,.035 2.1%,.141 4.6%,.281 7.1%,.438 10%,.592 13.2%,.723 16.6%,.83 20.4%,.907 24.5%,.959 28.9%,.99 33.6%,1.006 38.7%,1.012 44.5%,1.01 51.7%,1.003 62%,1)}
 .crumb{display:flex;gap:8px;height:32px;align-items:center;color:var(--i2);transition:color .7s}.crumb b{color:var(--ink);font-weight:550;transition:color .7s}
@@ -26,10 +26,12 @@ body.dark{--g0:#0B0B0C;--win:#141415;--ink:#EDEDEB;--i2:#9D9D9A;--sh:0 0 0 .5px 
 .cs-rail [data-tip].hov::after{left:calc(100% + 8px);top:50%;transform:translateY(-50%)}
 /* everything here sits on flat ground, so a backdrop blur would be invisible; skip it to render faster */
 .cs[data-glass] .cs-p,.ck,.ck *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#end{position:absolute;inset:0;z-index:100;display:grid;place-items:center;background:var(--g0);color:var(--ink);font-size:60px;font-weight:500;letter-spacing:-.025em;opacity:0;transition:opacity .7s cubic-bezier(.3,.8,.2,1)}#end.on{opacity:1}
 </style>
 </head>
 <body>
 <div id="world"><div class="win"><div class="host" id="host"></div><div class="main" id="main"><div class="crumb"><b>Captain</b><span>Simulated, no model is called</span></div><div class="pane" id="pane"></div></div></div></div>
+<div id="end">captain-sidebar.vercel.app</div>
 <svg id="cur" viewBox="0 0 34 34"><path d="M5 3.5 L5 26 L11 20.5 L15 30 L19.5 28 L15.6 18.8 L23.5 18.8 Z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
 <script type="module">
 import { createElement as h, useState, useEffect } from 'react';
@@ -66,12 +68,14 @@ const look = (x, y, s, ms) => tween(cam, { x, y, s }, ms);
 window.__cam = cam; window.__cur = cur; window.__tweens = tweens; // stills reframe the camera at a given moment
 
 const sim = createSim({ seed: 11, missions: 0, ask: 0, spent: 4.1, cap: 50, history: 36 });
-let link = null, setTheme = () => {}, missionId = null;
+let link = null, setTheme = () => {}, setHero = () => {}, missionId = null;
 function Film() {
-  const [d, setD] = useState(sim.get()), [theme, setT] = useState('light'), [rail, setRail] = useState(false);
-  useEffect(() => { const off = sim.subscribe(setD); sim.start(); setTheme = setT; return off; }, []);
+  const [d, setD] = useState(sim.get()), [theme, setT] = useState('light'), [rail, setRail] = useState(false), [hero, setH] = useState('idle');
+  useEffect(() => { const off = sim.subscribe(setD); sim.start(); setTheme = setT; setHero = setH; return off; }, []);
   useEffect(() => { document.getElementById('main').style.setProperty('--pad', rail ? '116px' : '352px'); }, [rail]);
-  return h(CaptainSidebar, { ...d, theme, glass: .6, accent: '#2F5BFF', simulated: true, defaultOpen: [], workspace: { name: 'Northwind', color: '#C7F33A' },
+  // the opening shot drives the Captain through its states; after that the simulation owns it
+  const captain = hero ? { ...d.captain, state: hero, line: '', since: 0 } : d.captain;
+  return h(CaptainSidebar, { ...d, captain, theme, glass: .6, accent: '#2F5BFF', simulated: true, defaultOpen: [], workspace: { name: 'Northwind', color: '#C7F33A' },
     onResolve: (q, a) => { sim.resolve(q, a); link && link.answered(q, a); }, onMissionAction: (id, a) => sim.action(id, a),
     onAutonomyChange: a => { sim.setAutonomy(a); link && link.autonomy(a); }, onBudgetChange: v => sim.setCap(v), onLayoutChange: l => setRail(l === 'rail') });
 }
@@ -82,55 +86,63 @@ window.__ready = true;
 
 window.__film = async () => {
   const field = $('.ck-field'), send = $('.ck-send');
-  // 1. the whole app, then in to the composer
+  // 1. the hero: the Captain's mark, big, held, then through its states
+  const hp = at($('.cs-hero .cs-helm')), hn = at($('.cs-hero .cs-hn'));
+  Object.assign(cam, { x: (hp.x + hn.x) / 2 + 20, y: hp.y, s: 3.4 });
+  await wait(2300);
+  for (const s of ['thinking', 'planning', 'delegating', 'asking', 'merging', 'done']) { setHero(s); await wait(s === 'done' ? 900 : 640); }
+  setHero('idle'); await wait(250); setHero(null);
+  // 2. pull back to the sidebar at 2x (never the whole app small), then glide on to the composer
+  // every shot stays at 1.8x or closer, so the smallest text (12 px) reads at 21 px or more at 1080p
+  const hr = at($('.cs-hero')), side = { x: hr.x + 300, y: hr.y + 170, s: 2 };
+  await look(side.x, side.y, side.s, 1700);
   await wait(900);
-  await look(1112, 820, 1.72, 1500);
+  const fp = at(field); await look(fp.x, fp.y - 70, 2.2, 1200);
   cur.x = 1300; cur.y = 960; await tween(cur, { o: 1 }, 200);
-  await move(field, 700, -150, 0); await click(field);
-  // 2. you tell the Captain what you need
+  await move(field, 650, -150, 0); await click(field);
+  // 3. you tell the Captain what you need
   field.focus();
-  for (const ch of 'Move sign-in to passkeys. Keep the old cookie path working until the mobile app ships.') { document.execCommand('insertText', false, ch); await wait(/[ .,]/.test(ch) ? 48 : 30); }
+  for (const ch of 'Move sign-in to passkeys. Keep the cookie path until the mobile app ships.') { document.execCommand('insertText', false, ch); await wait(/[ .,]/.test(ch) ? 36 : 22); }
   await wait(350);
   await move(send, 650); await wait(150); await click(send);
-  // 3. the mission arrives at the top of the sidebar, and the Captain thinks
+  // 4. the mission arrives at the top of the sidebar, and the Captain thinks
   await tween(cur, { o: 0 }, 200);
   await look(470, 360, 2.05, 1100);
-  await wait(1500);
-  // 4. the plan, in the thread
-  await look(1112, 560, 1.55, 1200);
-  await wait(2300);
+  await wait(1000);
   // 5. the swarm starts: cells light, the count ticks
   await look(480, 380, 2.2, 1100);
   cur.x = 700; cur.y = 470; await tween(cur, { o: 1 }, 160);
   const row = () => document.querySelector(`.cs-mr[data-m="${missionId}"]`);
   await move(row(), 800, 30, 0); await wait(200); await click(row());
   await tween(cur, { x: cur.x + 260, y: cur.y + 210 }, 700);
-  await look(480, 470, 2.1, 1500);
-  await wait(1700);
+  await look(480, 470, 2.1, 1400);
+  await wait(800);
   // 6. an agent needs you; you answer in the sidebar and the Captain says so in the thread
   sim.ask('tests', missionId); if (!sim.get().queue.length) sim.ask(null, missionId);
   await look(480, 330, 2.2, 900);
-  await wait(1000);
+  await wait(700);
   const yes = $('.cs-q[data-on] .cs-b.pr'); await move(yes, 850); await wait(250); await click(yes);
   await tween(cur, { o: 0 }, 220);
-  await look(1112, 600, 1.55, 1200);
-  await wait(1400);
+  await look(1112, 600, 1.9, 1200);
+  await wait(1000);
   // 7. collapse to the rail: the Captain and every mission, in 60 px
   key('\\', true);
   await look(620, 470, 1.85, 1000);
   const helm = $('.cs-rail .cs-rc');
   cur.x = at(helm).x + 160; cur.y = at(helm).y + 70; await tween(cur, { o: 1 }, 150);
-  await move(helm, 650, 2, 4); await wait(1100);
-  const ring = document.querySelectorAll('.cs-rail .cs-ib')[3]; if (ring) { await move(ring, 500, 2, 4); await wait(900); }
+  await move(helm, 650, 2, 4); await wait(800);
   await tween(cur, { o: 0 }, 150);
   key('\\', true);
-  // 8. dark, while the swarm finishes and the Captain merges
-  await look(960, 600, 1.15, 1300);
+  // 8. dark, on the chat column, while the swarm finishes and the Captain merges; then the sidebar it left behind
+  await look(1112, 600, 1.9, 1300);
   document.body.classList.add('dark'); setTheme('dark'); link.setTheme('dark');
-  await wait(1200);
-  for (let i = 0; i < 140 && sim.get().missions.some(m => m.id === missionId && m.state !== 'done'); i++) await wait(100);
-  await look(1040, 580, 1.5, 1600);
-  await wait(2600);
+  await wait(700);
+  for (let i = 0; i < 10 && sim.get().missions.some(m => m.id === missionId && m.state !== 'done'); i++) await wait(100);
+  await look(side.x, side.y, side.s, 1400);
+  await wait(1100);
+  // 9. the live URL, one line, held
+  document.getElementById('end').classList.add('on');
+  await wait(2400);
   window.__done = true;
 };
 </script>

@@ -71,7 +71,7 @@ export function linkComposer(host, sim, o = {}) {
     for (const q of d.queue) if (!seen.has(q.id) && live.has(q.mission)) {
       seen.add(q.id); const L = live.get(q.mission);
       L.helm('asking');
-      L.turn.say(`**${q.from.id}** asks: ${q.title} It is waiting for you in the sidebar.`, { cps: 130 });
+      L.turn.say(`**${q.from.id}** asks: ${q.title}${/[.?!]$/.test(q.title) ? '' : '.'} It is waiting for you in the sidebar.`, { cps: 130 });
     }
     for (const [id, L] of live) {
       const m = d.missions.find(x => x.id === id);

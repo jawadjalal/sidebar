@@ -42,6 +42,21 @@ const CLOCK = () => {
   };
 };
 
+// the smallest visible text in the frame, in screen px at 1080p: font size times every scale above it (the camera)
+const SMALLEST = () => {
+  const k = (window.__cam && window.__cam.s) || 1, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let min = 1e9, what = '', n;
+  while ((n = w.nextNode())) {
+    const t = n.textContent.trim(), el = n.parentElement;
+    if (!t || !el || el.closest('#cur') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect();
+    if (b.width < 2 || b.height < 4 || b.right < 0 || b.left > 1920 || b.bottom < 0 || b.top > 1080) continue;
+    const px = parseFloat(getComputedStyle(el).fontSize) * k;
+    if (px < min) { min = px; what = t.slice(0, 40); }
+  }
+  return min.toFixed(1) + 'px "' + what + '"';
+};
+
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
 page.on('pageerror', e => console.log('PAGEERROR', e.message));
@@ -59,6 +74,7 @@ for (; f < N; f++) {
   if (hold < 0 && await page.evaluate(() => !!window.__done)) hold = 12;
   if (hold >= 0 && hold-- === 0) { f++; break; }
   if (f % 90 === 0) console.log('frame', f, '/', N);
+  if (f % 60 === 0) console.log('TEXT', (f / fps).toFixed(0) + 's', await page.evaluate(SMALLEST));
 }
 writeFileSync(`${dir}/frames.txt`, String(f));
 await browser.close();
