@@ -6,7 +6,9 @@ Live playground: https://captain-sidebar.vercel.app
 
 One file, React only, under 15 KB gzipped. MIT. It is the sibling of [composer](https://github.com/jawadjalal/composer) and shares its Captain vocabulary: the same states, autonomy levels, agent types and pixel marks.
 
-![The Captain sidebar: the Captain planning, a mission's swarm of 14 agents, and a question waiting for you](media/still-light.png)
+![A question from tests-01 waits above the passkeys mission and its swarm of 14 agents](media/still-light.png)
+
+![Dark, with 1,000 agents in 50 missions](media/still-dark.png)
 
 Watch the 16:9 film: [captain-sidebar-16x9.mp4](media/captain-sidebar-16x9.mp4)
 
@@ -109,11 +111,29 @@ sim.subscribe(setData); sim.start();               // or sim.step(33) frame by f
 
 ## Performance, measured
 
-MEASURED_NUMBERS
+Measured on 29 Nov 2026 in headless Chromium on a 2 vCPU Linux box with no GPU, so everything is drawn in software. Each run is 10 seconds of real time on the deployed playground with the simulation updating 10 times a second. The script is `demo/perf.mjs`.
+
+**With glass off (`glass={0}`), one sidebar:**
+
+| Data | fps | p95 frame | Frames over 20 ms | Update per tick |
+|---|---|---|---|---|
+| Empty page (the box's ceiling) | 59.9 | 16.8 ms | 2 of 599 | |
+| Live demo, 26 agents in 3 missions | 60.1 | 16.7 ms | 0 of 601 | 3.2 ms |
+| 1,000 agents in 50 missions | 58.6 | 16.8 ms | 11 of 586 | 3.7 ms |
+| One swarm of 1,000 agents, scrolled the whole time | 59.7 | 16.8 ms | 4 of 597 | 4.2 ms |
+
+"Update per tick" runs from the simulation's event to React's commit, for the whole playground page. A mission with 1,000 agents keeps 16 agent rows in the DOM, whatever its size.
+
+**With glass on (the default, 0.6), the same box:** 28 to 34 fps for the same data. Backdrop blur in a software compositor is redrawn on every frame in which anything inside the panel changes. With CSS that turns the blur off and nothing else, 1,000 agents measured 60.0 fps; turning the grain overlay and the animations off instead did not help. On a machine with a GPU the blur is composited on the GPU, but I have not measured that. So: keep glass for normal use, and use `glass={0}` for very large swarms or machines without a GPU. `prefers-reduced-transparency` turns the blur off too.
+
+**Size:** the core is one file, `captain-sidebar.js`: 56 KB of source, 46.0 KB minified (esbuild), **14.7 KB gzipped** and 13.4 KB with brotli. That includes the CSS and every icon. Its only dependency is React (18 or 19).
 
 ## Not done yet
 
-COULDNT
+- **60 fps with glass on, measured on a GPU.** I only measured on a GPU-less render box. There, glass costs about half the frame rate; with glass off, 1,000 agents hold 60 fps.
+- **A phone measurement.** The bottom sheet was checked at 360px in a desktop browser with pointer events. It was not tried on a real phone.
+- **Real agents.** All data here is a scripted simulation. Connecting a real Captain's event stream is up to you: the props are plain objects.
+- **npm.** It installs from GitHub, like composer.
 
 ## License
 

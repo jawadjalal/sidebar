@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Export check</title><body style="margin:0;background:#ECECEA">
+<div id="sidebar" style="height:100vh;padding:8px"></div>
+<script type="importmap">{"imports": {
+  "react": "https://esm.sh/react@18.3.1",
+  "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+  "captain-sidebar": "https://cdn.jsdelivr.net/gh/jawadjalal/sidebar@main/captain-sidebar.js",
+  "captain-sidebar/fixtures": "https://cdn.jsdelivr.net/gh/jawadjalal/sidebar@main/fixtures.js"
+}}</script>
+<script type="module">
+  import { createElement as h } from 'react';
+  import { createRoot } from 'react-dom/client';
+  import { CaptainSidebar } from 'captain-sidebar';
+  import { fixture } from 'captain-sidebar/fixtures';
+
+  createRoot(document.getElementById('sidebar')).render(
+    h(CaptainSidebar, { ...fixture("busy queue"), theme: "dark", density: "regular", accent: "#2F5BFF", glass: 0.6 })
+  );
+</script>

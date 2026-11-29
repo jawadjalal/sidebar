@@ -26,6 +26,8 @@ body.dark{--g0:#0B0B0C;--win:#141415;--ink:#EDEDEB;--i2:#9D9D9A;--wl:rgba(0,0,0,
 .cs [data-tip].hov::after{content:attr(data-tip);position:absolute;z-index:40;pointer-events:none;white-space:nowrap;padding:5px 9px;border-radius:7px;background:var(--tip);color:#fff;font-size:12px;font-weight:450;letter-spacing:0;animation:cs-tip .14s .2s both}
 .cs-rail [data-tip].hov::after{left:calc(100% + 8px);top:50%;transform:translateY(-50%)}
 .cs-pal{padding-top:330px!important}
+/* the sidebar sits on the window's flat ground here, so the backdrop blur would be invisible; skip it to render faster */
+.cs[data-glass] .cs-p{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .cs-ro [data-tip].hov::after{left:50%;bottom:calc(100% + 6px);transform:translateX(-50%)}
 </style>
 </head>
