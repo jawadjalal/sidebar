@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": []
+  },
+  "include": ["captain-sidebar.d.ts", "captain-core.d.ts", "adapters/ai-sdk.d.ts", "fixtures.d.ts", "test/types.test-d.tsx"]
+}

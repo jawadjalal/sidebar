@@ -1,4 +1,6 @@
-import type { CSSProperties, ReactElement } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
+export { useCaptainSidebar, useAnnouncer, search, summarize, count } from './captain-core';
+export type { SidebarState, SearchResult, Summary, Counts } from './captain-core';
 
 /** The Captain's states. Shared with composer-kit's lead: thinking, planning, delegating, waiting, reviewing, merging, done. */
 export type CaptainState = 'idle' | 'thinking' | 'planning' | 'delegating' | 'waiting' | 'asking' | 'reviewing' | 'merging' | 'done' | 'paused' | 'offline';
@@ -76,7 +78,8 @@ export interface CaptainSidebarProps {
   workspace?: { name: string; color?: string };
   workspaces?: { name: string; color?: string }[];
 
-  theme?: 'light' | 'dark' | 'auto';
+  /** 'inherit' leaves data-theme off, so the app's .dark or [data-theme] decides. */
+  theme?: 'light' | 'dark' | 'auto' | 'inherit';
   /** 'auto' (default): a panel on desktop, a bottom sheet under 640px. 'rail' starts collapsed. */
   layout?: 'auto' | 'panel' | 'rail' | 'sheet';
   density?: 'compact' | 'regular' | 'comfy';
@@ -90,8 +93,39 @@ export interface CaptainSidebarProps {
   contained?: boolean;
   /** Show a "Simulated data" line in the footer. */
   simulated?: boolean;
-  /** Missions open on first render. Default: the first one that needs you, else the first. */
+  /** Open missions, controlled. Pair with onOpenChange. */
+  open?: string[];
+  /** Missions open on first render, uncontrolled. Default: the first one that needs you, else the first. */
   defaultOpen?: string[];
+  onOpenChange?(open: string[]): void;
+  /** The rail, controlled. Pair with onCollapsedChange. */
+  collapsed?: boolean;
+  defaultCollapsed?: boolean;
+  onCollapsedChange?(collapsed: boolean): void;
+  /** ⌘K, controlled. */
+  searchOpen?: boolean;
+  onSearchOpenChange?(open: boolean): void;
+  /** History, controlled or not. Folded by default. */
+  historyOpen?: boolean;
+  defaultHistoryOpen?: boolean;
+  onHistoryOpenChange?(open: boolean): void;
+  /** The mission actions your app supports, shown on an open mission and in its menu. Default: all of them when onMissionAction is set, else none. */
+  missionActions?: ('pause' | 'add' | 'stop')[];
+  /** Show the agent roster in the footer (each type, how many are working, and a menu to turn types off). */
+  showRoster?: boolean;
+  /** Announce changes (state, what needs you, finished missions) in a polite live region. Default true. */
+  announce?: boolean;
+  /** Put the tokens and the CSS in <head> on mount. Default true; set false when you import captain-sidebar.css yourself. */
+  injectStyles?: boolean;
+  /** The nav landmark's name. Default 'Captain'. */
+  label?: string;
+  /** Text when there are no missions. */
+  emptyText?: string;
+  /** Writing direction; by default it follows the page. */
+  dir?: 'ltr' | 'rtl' | 'auto';
+  className?: string;
+  /** Sidebar parts to compose your own layout. With none, Root renders the whole sidebar. */
+  children?: ReactNode;
   /** Id of the selected item ('captain', a mission, a history item); it gets the row tint. */
   selected?: string;
   /** ⌘K search, ⌘J the Captain, ⌘\ collapse. Default true; turn off on all but one sidebar per page. */
@@ -111,6 +145,35 @@ export interface CaptainSidebarProps {
 
 export function CaptainSidebar(props: CaptainSidebarProps): ReactElement;
 export default CaptainSidebar;
+
+/** What parts read from Sidebar.Root. */
+export interface SidebarContext {
+  p: CaptainSidebarProps;
+  st: import('./captain-core').SidebarState;
+  mode: 'panel' | 'rail' | 'sheet';
+  dark: boolean;
+  accent: string;
+}
+export function useSidebar(): SidebarContext;
+export function SidebarRoot(props: CaptainSidebarProps): ReactElement;
+export function SidebarHeader(): ReactElement | null;
+export function SidebarCaptain(): ReactElement | null;
+export function SidebarContent(props: { children?: ReactNode }): ReactElement;
+export function SidebarSection(props: { title: ReactNode; count?: number; children?: ReactNode }): ReactElement;
+export function SidebarQueue(props: { limit?: number }): ReactElement | null;
+export function SidebarMissions(): ReactElement;
+export function SidebarHistory(props: { limit?: number }): ReactElement | null;
+export function SidebarFooter(): ReactElement;
+export function SidebarRail(): ReactElement;
+/** The parts: <Sidebar.Root><Sidebar.Captain /><Sidebar.Content /><Sidebar.Footer /></Sidebar.Root>. */
+export const Sidebar: {
+  Root: typeof SidebarRoot; Header: typeof SidebarHeader; Captain: typeof SidebarCaptain; Content: typeof SidebarContent; Section: typeof SidebarSection;
+  Queue: typeof SidebarQueue; Missions: typeof SidebarMissions; History: typeof SidebarHistory; Footer: typeof SidebarFooter; Rail: typeof SidebarRail;
+};
+/** Puts the tokens (if the app has not loaded them) and the CSS in <head>, once. */
+export function ensureStyles(doc?: Document | null): void;
+/** The shared --captain-* tokens (composer TOKENS.md 1.0) as CSS. */
+export const TOKENS: string;
 /** Labels for every Captain state. */
 export const STATES: Record<CaptainState, string>;
 /** The eight built-in agent types: [label, mark, colour]. */

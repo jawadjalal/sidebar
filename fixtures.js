@@ -110,7 +110,7 @@ export function createSim(o = {}) {
     else if ((m = f('delegating'))) { s = 'delegating'; line = `Starting ${m.recs.length} agents: ${m.title}`; }
     else if ((m = f('reviewing'))) { s = 'reviewing'; line = `${m.recs.length} diffs to check before the merge`; }
     else if ((m = f('merging'))) { s = 'merging'; line = `Into main: ${m.title}`; }
-    else if (w) { s = 'waiting'; line = `${w} agents working across ${ms.filter(x => x.phase === 'waiting').length} swarms`; }
+    else if (w) { s = 'waiting'; const sw = ms.filter(x => x.phase === 'waiting').length; line = `${w} agent${w === 1 ? '' : 's'} working across ${sw} swarm${sw === 1 ? '' : 's'}`; }
     else if ((m = f('done'))) { s = 'done'; line = `Shipped: ${m.title}, ${m.recs.length} agents, $${m.cost.toFixed(2)}`; }
     if (s + line !== S.cap0) { S.cap0 = s + line; if (S.capS !== s) S.since = Date.now(); S.capS = s; }
     return { name: o.name || 'Captain', state: s, line, since: S.since };
