@@ -37,6 +37,8 @@ export interface Sim {
   /** Advance the simulation by ms (for frame-by-frame recordings). */
   step(ms: number): void;
   advance(ms: number, dt?: number): void;
+  /** A new mission from a brief, at the top; its words pick the lanes. Returns its id. */
+  addMission(brief: string, options?: { size?: number; types?: string[]; dur?: number; spread?: number }): string;
   start(): void;
   stop(): void;
   readonly running: boolean;

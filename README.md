@@ -4,22 +4,42 @@ A sidebar for agent apps where you talk to one agent, the Captain, and it plans 
 
 Live playground: https://captain-sidebar.vercel.app
 
-One file, React only, under 15 KB gzipped. MIT. It is the sibling of [composer](https://github.com/jawadjalal/composer) and shares its Captain vocabulary: the same states, autonomy levels, agent types and pixel marks.
+One file, React only. MIT. It is the sibling of [composer](https://github.com/jawadjalal/composer) and shares its Captain vocabulary: the same states, autonomy levels, agent types and pixel agent marks. The playground runs the real composer in the main panel: what you send the Captain there becomes a mission in the sidebar.
 
-![A question from tests-01 waits above the passkeys mission and its swarm of 14 agents](media/still-light.png)
+![The composer and the sidebar as one app: a new mission at the top, its swarm running, the Captain's plan in the thread](media/still-composer.png)
+
+![The Captain's mark in each state, six frames each, and the interface icons at 16, 20 and 24 px](media/still-marks.png)
 
 ![Dark, with 1,000 agents in 50 missions](media/still-dark.png)
 
-Watch the 16:9 film: [captain-sidebar-16x9.mp4](media/captain-sidebar-16x9.mp4)
+Watch the 16:9 film: [captain-sidebar-16x9.mp4](media/captain-sidebar-16x9.mp4). The board of the mark's states is `demo/marks.html`.
 
 ## What is in it
 
-- **The Captain:** always at the top, one click or ⌘J away. It shows its state (thinking, planning, delegating, waiting on agents, waiting on you, reviewing, merging, done, paused, offline), each with its own twelve-pixel motion. A timer shows how long it has been in that state, and the line it is working on types itself in.
+- **The Captain:** always at the top, one click or ⌘J away. Its mark is one at the centre and six around it, the Captain and the agents it sends out, and each state has one small motion: the core breathes while it thinks, the six appear one by one while it plans, fly out while it delegates, glow on their own clocks while it waits, one steps out in your accent when it waits on you, a light passes over them while it reviews, they fold into the core while it merges, and it bounces once when it is done. A timer shows how long it has been in that state, and the line it is working on types itself in.
 - **Needs you:** questions, approvals and conflicts between agents, above everything else. Each one carries its answers as buttons. It is the only place the accent colour appears.
-- **Missions:** each mission shows its swarm as a small matrix with one cell per agent, plus a line like "14 agents, 6 done, 1 needs you". Done cells are grey, working cells take the agent's colour and shimmer, and needs-you cells take the accent. Open a mission to see every agent, the step it is on and how long it has run, and to pause it, add agents or stop it. Right-click a mission, or press `.`, for its menu.
+- **Missions:** each mission has a ring that fills as its agents finish, and its swarm as a small matrix with one cell per agent, plus a line like "14 agents, 6 done, 1 needs you" whose numbers roll when they change. Done cells are grey, working cells take the agent's colour and shimmer, needs-you cells take the accent, and a cell pops when its agent changes state. Open a mission to see every agent, the step it is on and how long it has run, and to pause it, add agents or stop it. Right-click a mission, or press `.`, for its menu.
 - **History:** past missions with their outcome, agents and cost. ⌘K searches missions, agents, history and actions.
 - **Footer:** the eight agent types with how many of each are working (click to choose which the Captain may use), the budget with its cap (it warns at 80%), and autonomy: Ask, On risk, Full.
 - **Layouts:** a 296px panel, a 60px rail (⌘\\), and a bottom sheet under 640px that follows your finger and snaps to peek, half and full. Light, dark or auto; compact, regular or comfy; one accent colour; glass from 0 to 1.
+
+## Motion
+
+Every motion runs on two springs (`SPRING` and `BOUNCE`, exported as CSS `linear()` easings) and one shared clock, so a recording can step it frame by frame. Buttons press in and spring back. A mission opens on a spring and its agents arrive in a short stagger; when agents reorder, their rows slide to their new places, and a row that finishes flashes once. A new mission or a new question opens by its own height, so the list below slides down instead of jumping; an answered question folds away. ⌘K drops in on the bouncy spring and its results stagger. Collapsing to the rail springs the width and staggers the rail in. Switching themes crossfades every colour, because the colour tokens are registered with `@property`. `prefers-reduced-motion` turns all of it off, and the Captain's mark then holds a still pose for each state.
+
+The icons are one set on a 24 px grid with one 1.5 px stroke and round ends, drawn for 16, 20 and 24 px. The agent marks stay pixel marks, shared with composer.
+
+## With the composer
+
+`demo/composer-link.js` joins [composer](https://github.com/jawadjalal/composer) (pinned to `a548dd2`) to the sidebar. You write to the Captain in the composer; the brief becomes a mission at the top of the sidebar and its swarm runs there. The Captain's thread follows it: it thinks, posts its plan, and says what an agent asks you, what you answered in the sidebar, and when it merged. The thread's Captain wears the same animated mark as the sidebar's.
+
+```js
+import { loadComposer, linkComposer } from './demo/composer-link.js';
+await loadComposer();
+const link = linkComposer(document.querySelector('#main'), sim, { theme: 'light' });
+// pass the sidebar's answers back so the Captain can say what happens next
+<CaptainSidebar {...data} onResolve={(q, a) => { sim.resolve(q, a); link.answered(q, a); }} />
+```
 
 ## Try it
 
@@ -29,7 +49,7 @@ cd sidebar
 npx serve .
 ```
 
-`index.html` is the playground. Pick the data (a live demo, 1,000 agents in 50 missions, or one swarm of 1,000), put it in any state, change the theme, layout, density, accent and glass, then copy the code for React or plain HTML. The data in the playground is a simulation: a scripted, seeded engine, and no model is called.
+`index.html` is the playground. Tell the Captain what you need in the composer, then pick the data (a live demo, 1,000 agents in 50 missions, or one swarm of 1,000), put it in any state, change the theme, layout, density, accent and glass, then copy the code for React or plain HTML. The data in the playground is a simulation: a scripted, seeded engine, and no model is called.
 
 ## Install
 
@@ -126,9 +146,13 @@ Measured on 29 Nov 2026 in headless Chromium on a 2 vCPU Linux box with no GPU, 
 
 **With glass on (the default, 0.6), the same box:** 28 to 34 fps for the same data. Backdrop blur in a software compositor is redrawn on every frame in which anything inside the panel changes. With CSS that turns the blur off and nothing else, 1,000 agents measured 60.0 fps; turning the grain overlay and the animations off instead did not help. On a machine with a GPU the blur is composited on the GPU, but I have not measured that. So: keep glass for normal use, and use `glass={0}` for very large swarms or machines without a GPU. `prefers-reduced-transparency` turns the blur off too.
 
-**Size:** the core is one file, `captain-sidebar.js`: 56 KB of source, 46.0 KB minified (esbuild), **14.7 KB gzipped** and 13.4 KB with brotli. That includes the CSS and every icon. Its only dependency is React (18 or 19).
+**Size:** the core is one file, `captain-sidebar.js`: 64 KB of source, 51.1 KB minified (esbuild), **17.5 KB gzipped** and 16.0 KB with brotli. That includes the CSS, every icon, the Captain's mark and the motion. Its only dependency is React (18 or 19).
+
+**After the motion pass (29 Nov, same box, glass off, with the composer on the page):** live demo 60.0 fps (1 of 600 frames over 20 ms); 1,000 agents in 50 missions 57.2 fps, p95 33.2 ms, 29 of 572 frames over 20 ms, update 9.2 ms per tick (up from 3.7 ms); one swarm of 1,000, scrolled, 57.6 fps. The table above is from before it.
 
 ## Not done yet
+
+- **The update cost with 1,000 agents rose from 3.7 to 9.2 ms per tick** after the motion pass; I have not profiled where it went yet.
 
 - **60 fps with glass on, measured on a GPU.** I only measured on a GPU-less render box. There, glass costs about half the frame rate; with glass off, 1,000 agents hold 60 fps.
 - **A phone measurement.** The bottom sheet was checked at 360px in a desktop browser with pointer events. It was not tried on a real phone.
