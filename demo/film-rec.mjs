@@ -67,11 +67,13 @@ await page.evaluate(() => document.fonts.ready);
 for (let i = 0; i < 200 && !(await page.evaluate(() => !!window.__ready)); i++) await new Promise(r => setTimeout(r, 100));
 await page.evaluate(() => { for (let i = 0; i < 4; i++) window.__step(33); });
 await page.evaluate(() => { window.__film().catch(e => { console.error('FILM ' + e.message + ' ' + e.stack); window.__done = true; }); });
-let f = 0, hold = -1;
+let f = 0, hold = -1, cuts = 0;
 for (; f < N; f++) {
   await page.evaluate(ms => window.__step(ms), dt);
   await page.screenshot({ path: `${dir}/${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 94 });
-  if (hold < 0 && await page.evaluate(() => !!window.__done)) hold = 12;
+  const [done, nc, k] = await page.evaluate(() => [!!window.__done, (window.__cuts || []).length, (window.__cuts || []).at(-1)]);
+  if (nc > cuts) { cuts = nc; console.log('CUT', k, f); } // shot k starts on frame f
+  if (hold < 0 && done) hold = 12;
   if (hold >= 0 && hold-- === 0) { f++; break; }
   if (f % 90 === 0) console.log('frame', f, '/', N);
   if (f % 60 === 0) console.log('TEXT', (f / fps).toFixed(0) + 's', await page.evaluate(SMALLEST));
