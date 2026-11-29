@@ -1,0 +1,21 @@
+{
+  "name": "captain-sidebar",
+  "version": "0.1.0",
+  "description": "A sidebar for talking to one Captain: an agent that plans the work and runs swarms of agents. One file, React only.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://captain-sidebar.vercel.app",
+  "repository": { "type": "git", "url": "git+https://github.com/jawadjalal/sidebar.git" },
+  "main": "captain-sidebar.js",
+  "module": "captain-sidebar.js",
+  "types": "captain-sidebar.d.ts",
+  "exports": {
+    ".": { "types": "./captain-sidebar.d.ts", "default": "./captain-sidebar.js" },
+    "./fixtures": { "types": "./fixtures.d.ts", "default": "./fixtures.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["captain-sidebar.js", "captain-sidebar.d.ts", "fixtures.js", "fixtures.d.ts", "LICENSE"],
+  "peerDependencies": { "react": ">=18" },
+  "sideEffects": false,
+  "keywords": ["sidebar", "agent", "swarm", "orchestrator", "captain", "react"]
+}
