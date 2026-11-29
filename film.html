@@ -9,7 +9,7 @@
 /* The 16:9 film: the composer and the sidebar as one app. It plays itself on the page clock;
    demo/film-rec.mjs steps that clock one frame at a time on a render box. */
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
-body{--g0:#ECECEA;--win:#FAFAF9;--ink:#171717;--i2:#6F6F6D;--sh:0 0 0 .5px rgba(0,0,0,.08),0 40px 120px -50px rgba(0,0,0,.4);--cs-font:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;background:var(--g0);color:var(--ink);font:400 13px/1.4 var(--cs-font);letter-spacing:-.006em;-webkit-font-smoothing:antialiased;transition:background-color .7s cubic-bezier(.3,.8,.2,1)}
+body{--g0:#ECECEA;--win:#FAFAF9;--ink:#171717;--i2:#6F6F6D;--sh:0 0 0 .5px rgba(0,0,0,.08),0 40px 120px -50px rgba(0,0,0,.4);background:var(--g0);color:var(--ink);font:400 13px/1.4 var(--captain-font,'Instrument Sans',ui-sans-serif,system-ui,sans-serif);letter-spacing:-.006em;-webkit-font-smoothing:antialiased;transition:background-color .7s cubic-bezier(.3,.8,.2,1)}
 body.dark{--g0:#0B0B0C;--win:#141415;--ink:#EDEDEB;--i2:#9D9D9A;--sh:0 0 0 .5px rgba(255,255,255,.07),0 40px 120px -40px rgba(0,0,0,.9)}
 #world{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0}
 .win{position:absolute;left:240px;top:150px;width:1440px;height:900px;border-radius:18px;background:var(--win);box-shadow:var(--sh);overflow:hidden;transition:background-color .7s cubic-bezier(.3,.8,.2,1),box-shadow .7s}
@@ -20,7 +20,7 @@ body.dark{--g0:#0B0B0C;--win:#141415;--ink:#EDEDEB;--i2:#9D9D9A;--sh:0 0 0 .5px 
 .pane .ckt-scroll{mask-image:linear-gradient(transparent,#000 28px)}
 #cur{position:absolute;left:0;top:0;width:34px;height:34px;z-index:99;pointer-events:none;transform-origin:4px 3px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 /* hover, as the cursor sees it */
-.cs .hov.cs-r,.cs .hov.cs-ib,.cs .hov.cs-t,.cs .hov.cs-rt,.cs .hov.cs-hb{background:var(--cs-hv)}
+.cs .hov.cs-r,.cs .hov.cs-ib,.cs .hov.cs-t,.cs .hov.cs-rt,.cs .hov.cs-hb{background:var(--captain-hover)}
 .cs .hov.cs-b{filter:brightness(1.12)}
 .cs [data-tip].hov::after{content:attr(data-tip);position:absolute;z-index:40;pointer-events:none;white-space:nowrap;padding:5px 9px;border-radius:7px;background:var(--tip);color:#fff;font-size:12px;font-weight:450;letter-spacing:0;animation:cs-tipx .32s .15s var(--spr) both}
 .cs-rail [data-tip].hov::after{left:calc(100% + 8px);top:50%;transform:translateY(-50%)}

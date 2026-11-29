@@ -6,8 +6,8 @@ import { createElement as h } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Helm } from '../captain-sidebar.js';
 
-// composer-kit, pinned to the commit this was built against
-export const KIT = 'https://cdn.jsdelivr.net/gh/jawadjalal/composer@a548dd291b8f2640d930f2f1db86b2a0954016d5/kit/';
+// composer-kit, pinned to composer main (8ca9c7d, tokens 1.0)
+export const KIT = 'https://cdn.jsdelivr.net/gh/jawadjalal/composer@8ca9c7dcdf0a293ccc557e3825dfef20cb1753d5/kit/';
 let loading = null;
 export function loadComposer() {
   if (window.ComposerKit) return Promise.resolve(window.ComposerKit);

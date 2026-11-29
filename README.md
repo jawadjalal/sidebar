@@ -1,6 +1,6 @@
 # Captain sidebar
 
-A sidebar for agent apps where you talk to one agent, the Captain, and it plans the work and runs swarms of agents for you. The Captain sits at the top with its live state. Below it are what needs you, the missions with their swarms, and the history. The footer holds the agent roster, a live cost meter and the autonomy setting. It works collapsed or expanded, in light and dark, and becomes a bottom sheet on phones down to 360px. You can drive it from the keyboard.
+A sidebar for agent apps where you talk to one agent, the Captain, and it plans the work and runs swarms of agents for you. The Captain sits at the top with its live state. Below it are what needs you, the missions with their swarms, and the history. The footer holds a live cost meter and the autonomy setting; the agent roster shows there too with `showRoster`. It works collapsed or expanded, in light and dark, and becomes a bottom sheet on phones down to 360px. You can drive it from the keyboard.
 
 Live playground: https://captain-sidebar.vercel.app
 
