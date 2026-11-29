@@ -49,6 +49,7 @@ page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.tex
 await page.addInitScript(CLOCK);
 await page.goto(url, { waitUntil: 'networkidle' });
 await page.evaluate(() => document.fonts.ready);
+for (let i = 0; i < 200 && !(await page.evaluate(() => !!window.__ready)); i++) await new Promise(r => setTimeout(r, 100));
 await page.evaluate(() => { for (let i = 0; i < 4; i++) window.__step(33); });
 await page.evaluate(() => { window.__film().catch(e => { console.error('FILM ' + e.message + ' ' + e.stack); window.__done = true; }); });
 let f = 0, hold = -1;

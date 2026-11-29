@@ -3,45 +3,43 @@
 <head>
 <meta charset="utf-8">
 <title>Captain sidebar, film</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react-dom/client":"https://esm.sh/react-dom@18.3.1/client"}}</script>
 <style>
-/* The 16:9 film. It plays itself on the page clock; demo/film-rec.mjs steps that clock one frame at a time on a render box. */
+/* The 16:9 film: the composer and the sidebar as one app. It plays itself on the page clock;
+   demo/film-rec.mjs steps that clock one frame at a time on a render box. */
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
-body{--g0:#ECECEA;--win:#FAFAF9;--ink:#171717;--i2:#6F6F6D;--wl:rgba(0,0,0,.045);--ws:inset 0 1px 2px rgba(0,0,0,.1),inset 0 0 0 .5px rgba(0,0,0,.07);--sh:0 0 0 .5px rgba(0,0,0,.08),0 40px 120px -50px rgba(0,0,0,.4);background:var(--g0);color:var(--ink);font:400 13px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.006em;-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01','tnum';transition:background .8s}
-body.dark{--g0:#0B0B0C;--win:#141415;--ink:#EDEDEB;--i2:#9D9D9A;--wl:rgba(0,0,0,.35);--ws:inset 0 1px 2px rgba(0,0,0,.55),inset 0 0 0 .5px rgba(255,255,255,.06);--sh:0 0 0 .5px rgba(255,255,255,.07),0 40px 120px -40px rgba(0,0,0,.9)}
+body{--g0:#ECECEA;--win:#FAFAF9;--ink:#171717;--i2:#6F6F6D;--sh:0 0 0 .5px rgba(0,0,0,.08),0 40px 120px -50px rgba(0,0,0,.4);--cs-font:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;background:var(--g0);color:var(--ink);font:400 13px/1.4 var(--cs-font);letter-spacing:-.006em;-webkit-font-smoothing:antialiased;transition:background-color .7s cubic-bezier(.3,.8,.2,1)}
+body.dark{--g0:#0B0B0C;--win:#141415;--ink:#EDEDEB;--i2:#9D9D9A;--sh:0 0 0 .5px rgba(255,255,255,.07),0 40px 120px -40px rgba(0,0,0,.9)}
 #world{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0}
-.win{position:absolute;left:240px;top:150px;width:1440px;height:900px;border-radius:18px;background:var(--win);box-shadow:var(--sh);overflow:hidden;transition:background .8s,box-shadow .8s}
+.win{position:absolute;left:240px;top:150px;width:1440px;height:900px;border-radius:18px;background:var(--win);box-shadow:var(--sh);overflow:hidden;transition:background-color .7s cubic-bezier(.3,.8,.2,1),box-shadow .7s}
 .host{position:absolute;left:8px;top:8px;bottom:8px;z-index:2}
-.main{position:absolute;inset:0;padding:24px 40px 0 var(--pad,344px);display:flex;flex-direction:column;transition:padding .3s cubic-bezier(.3,.8,.2,1)}
-.crumb{display:flex;gap:8px;height:32px;align-items:center;color:var(--i2)}.crumb b{color:var(--ink);font-weight:550}
-.thread{flex:1;padding:22px 0;max-width:660px;display:flex;flex-direction:column;gap:18px}
-.msg{color:var(--i2);line-height:1.55;font-size:14px}.msg b{color:var(--ink);font-weight:550}
-.msg.you{align-self:flex-end;background:var(--wl);box-shadow:var(--ws);color:var(--ink);padding:9px 13px;border-radius:10px;max-width:70%}
-.comp{margin:0 0 26px;max-width:660px;height:56px;border-radius:12px;background:var(--wl);box-shadow:var(--ws);display:flex;align-items:center;padding:0 18px;color:var(--i2);opacity:.8}
+.main{position:absolute;inset:0;padding:22px 48px 0 var(--pad,352px);display:flex;flex-direction:column;transition:padding .56s linear(0,.009 1%,.035 2.1%,.141 4.6%,.281 7.1%,.438 10%,.592 13.2%,.723 16.6%,.83 20.4%,.907 24.5%,.959 28.9%,.99 33.6%,1.006 38.7%,1.012 44.5%,1.01 51.7%,1.003 62%,1)}
+.crumb{display:flex;gap:8px;height:32px;align-items:center;color:var(--i2);transition:color .7s}.crumb b{color:var(--ink);font-weight:550;transition:color .7s}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:700px;margin:0 auto}
+.pane .ckt-scroll{mask-image:linear-gradient(transparent,#000 28px)}
 #cur{position:absolute;left:0;top:0;width:34px;height:34px;z-index:99;pointer-events:none;transform-origin:4px 3px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 /* hover, as the cursor sees it */
-.cs .hov.cs-r,.cs .hov.cs-ib,.cs .hov.cs-t,.cs .hov.cs-rt,.cs .hov.cs-hb{background:var(--hv)}
+.cs .hov.cs-r,.cs .hov.cs-ib,.cs .hov.cs-t,.cs .hov.cs-rt,.cs .hov.cs-hb{background:var(--cs-hv)}
 .cs .hov.cs-b{filter:brightness(1.12)}
-.cs [data-tip].hov::after{content:attr(data-tip);position:absolute;z-index:40;pointer-events:none;white-space:nowrap;padding:5px 9px;border-radius:7px;background:var(--tip);color:#fff;font-size:12px;font-weight:450;letter-spacing:0;animation:cs-tip .14s .2s both}
+.cs [data-tip].hov::after{content:attr(data-tip);position:absolute;z-index:40;pointer-events:none;white-space:nowrap;padding:5px 9px;border-radius:7px;background:var(--tip);color:#fff;font-size:12px;font-weight:450;letter-spacing:0;animation:cs-tipx .32s .15s var(--spr) both}
 .cs-rail [data-tip].hov::after{left:calc(100% + 8px);top:50%;transform:translateY(-50%)}
-.cs-pal{padding-top:330px!important}
-/* the sidebar sits on the window's flat ground here, so the backdrop blur would be invisible; skip it to render faster */
-.cs[data-glass] .cs-p{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.cs-ro [data-tip].hov::after{left:50%;bottom:calc(100% + 6px);transform:translateX(-50%)}
+/* everything here sits on flat ground, so a backdrop blur would be invisible; skip it to render faster */
+.cs[data-glass] .cs-p,.ck,.ck *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 </head>
 <body>
-<div id="world"><div class="win"><div class="host" id="host"></div><div class="main" id="main"></div></div></div>
+<div id="world"><div class="win"><div class="host" id="host"></div><div class="main" id="main"><div class="crumb"><b>Captain</b><span>Simulated, no model is called</span></div><div class="pane" id="pane"></div></div></div></div>
 <svg id="cur" viewBox="0 0 34 34"><path d="M5 3.5 L5 26 L11 20.5 L15 30 L19.5 28 L15.6 18.8 L23.5 18.8 Z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
 <script type="module">
-import { createElement as h, useState, useEffect, Fragment } from 'react';
+import { createElement as h, useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CaptainSidebar } from './captain-sidebar.js';
 import { createSim } from './fixtures.js';
+import { loadComposer, linkComposer } from './demo/composer-link.js';
 
 const W = document.getElementById('world'), C = document.getElementById('cur');
-const cam = { x: 620, y: 330, s: 2 }, cur = { x: 1500, y: 900, k: 1, o: 0 };
+const cam = { x: 960, y: 600, s: 1.3 }, cur = { x: 1300, y: 1000, k: 1, o: 0 };
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const tweens = new Set();
 function tween(o, to, ms, e = ease) { const from = {}; for (const k in to) from[k] = o[k]; const t0 = performance.now(); return new Promise(res => tweens.add({ o, from, to, t0, ms, e, res })); }
@@ -61,91 +59,76 @@ requestAnimationFrame(frame);
 // world-space centre of an element, under the current camera
 function at(el, dx = 0, dy = 0) { const r = el.getBoundingClientRect(), tx = 960 - cam.s * cam.x, ty = 540 - cam.s * cam.y; return { x: (r.left + r.width / 2 - tx) / cam.s + dx, y: (r.top + r.height / 2 - ty) / cam.s + dy }; }
 const $ = s => document.querySelector(s);
-const findBtn = (t, root = document) => [...root.querySelectorAll('button')].find(b => b.textContent.trim() === t);
 async function move(el, ms = 700, dx = 0, dy = 0) { const p = at(el, dx, dy); await tween(cur, p, ms); }
-async function click(el) { await tween(cur, { k: .82 }, 90); el.click(); await tween(cur, { k: 1 }, 140); }
+async function click(el) { await tween(cur, { k: .82 }, 90); el.click(); await tween(cur, { k: 1 }, 160); }
 const key = (k, meta) => dispatchEvent(new KeyboardEvent('keydown', { key: k, metaKey: !!meta, bubbles: true }));
+const look = (x, y, s, ms) => tween(cam, { x, y, s }, ms);
 
-let sim = createSim({ seed: 11, missions: 3, ask: 0, ages: [0, 6000, 12000], spent: 4.1, cap: 50, history: 36 });
-let push = () => {};
-function Thread({ d }) {
-  return h(Fragment, null,
-    h('div', { className: 'crumb' }, h('b', null, 'Captain'), h('span', null, 'Simulated thread')),
-    h('div', { className: 'thread' },
-      h('div', { className: 'msg you' }, 'Move sign-in to passkeys. Keep the old cookie path working until the mobile app ships.'),
-      h('div', { className: 'msg' }, h('b', null, 'Captain. '), 'On it. I will read the brief, plan the lanes and start a swarm. Anything that needs you will wait in your queue.'),
-      h('div', { className: 'msg' }, h('b', null, 'Now. '), d.captain.line)),
-    h('div', { className: 'comp' }, 'Tell the Captain what you need'));
-}
+const sim = createSim({ seed: 11, missions: 2, ask: 0, ages: [9000, 15000], spent: 4.1, cap: 50, history: 36 });
+let link = null, setTheme = () => {}, missionId = null;
 function Film() {
-  const [d, setD] = useState(sim.get()), [theme, setTheme] = useState('light'), [rail, setRail] = useState(false);
-  useEffect(() => { let off = sim.subscribe(setD); push = s => { off(); sim.stop(); sim = s; setD(s.get()); off = s.subscribe(setD); s.start(); }; sim.start(); window.__theme = setTheme; return () => off(); }, []);
-  useEffect(() => { document.getElementById('main').style.setProperty('--pad', rail ? '112px' : '344px'); }, [rail]);
-  return h(Fragment, null,
-    h(CaptainSidebar, { ...d, theme, glass: .6, accent: '#2F5BFF', simulated: true, selected: 'captain', defaultOpen: [], workspace: { name: 'Northwind', color: '#C7F33A' },
-      onResolve: (q, a) => sim.resolve(q, a), onMissionAction: (id, a) => sim.action(id, a), onAutonomyChange: a => sim.setAutonomy(a), onBudgetChange: v => sim.setCap(v), onLayoutChange: l => setRail(l === 'rail') }));
+  const [d, setD] = useState(sim.get()), [theme, setT] = useState('light'), [rail, setRail] = useState(false);
+  useEffect(() => { const off = sim.subscribe(setD); sim.start(); setTheme = setT; return off; }, []);
+  useEffect(() => { document.getElementById('main').style.setProperty('--pad', rail ? '116px' : '352px'); }, [rail]);
+  return h(CaptainSidebar, { ...d, theme, glass: .6, accent: '#2F5BFF', simulated: true, defaultOpen: [], workspace: { name: 'Northwind', color: '#C7F33A' },
+    onResolve: (q, a) => { sim.resolve(q, a); link && link.answered(q, a); }, onMissionAction: (id, a) => sim.action(id, a),
+    onAutonomyChange: a => { sim.setAutonomy(a); link && link.autonomy(a); }, onBudgetChange: v => sim.setCap(v), onLayoutChange: l => setRail(l === 'rail') });
 }
 createRoot(document.getElementById('host')).render(h(Film));
-function MainView() { const [d, setD] = useState(sim.get()); useEffect(() => { let off = sim.subscribe(setD); const id = setInterval(() => { off(); off = sim.subscribe(setD); }, 500); return () => { off(); clearInterval(id); }; }, []); return h(Thread, { d }); }
-createRoot(document.getElementById('main')).render(h(MainView));
+await loadComposer();
+link = linkComposer(document.getElementById('pane'), sim, { theme: 'light', accent: '#2F5BFF', width: 700, size: 12, empty: 'Tell the Captain what you need. It plans the work and runs the swarm in the sidebar.', mission: { dur: 3600, spread: 5200 }, onMission: id => { missionId = id; } });
+window.__ready = true;
 
 window.__film = async () => {
-  // 1. the Captain thinks, then plans
-  await wait(3000);
-  await tween(cam, { x: 600, y: 400 }, 1400);
-  // 2. it delegates: the swarm lights up
-  await tween(cam, { x: 580, y: 500, s: 2.15 }, 1300);
-  await wait(800);
-  cur.x = 980; cur.y = 760; await tween(cur, { o: 1 }, 200);
-  const m1 = $('.cs-mr'); await move(m1, 900, 40);
-  await wait(250); await click(m1);
-  // 3. the swarm, agent by agent
-  await tween(cam, { x: 580, y: 640, s: 2 }, 1200);
-  await tween(cur, { x: cur.x + 220, y: cur.y + 120 }, 700);
-  await wait(1500);
-  // 4. an agent needs you
-  const mid = $('.cs-mr').dataset.m; sim.ask('tests', mid); if (!sim.get().queue.length) sim.ask(null, mid); if (!sim.get().queue.length) sim.ask();
-  await tween(cam, { x: 600, y: 380, s: 2.2 }, 1000);
+  const field = $('.ck-field'), send = $('.ck-send');
+  // 1. the whole app, then in to the composer
   await wait(900);
-  const keep = $('.cs-q[data-on] .cs-b.pr'); await move(keep, 900);
-  await wait(350); await click(keep);
-  await wait(700);
-  // 5. ⌘K: search everything
+  await look(960, 870, 1.9, 1500);
+  cur.x = 1180; cur.y = 960; await tween(cur, { o: 1 }, 200);
+  await move(field, 700, -150, 0); await click(field);
+  // 2. you tell the Captain what you need
+  for (const ch of 'Move sign-in to passkeys. Keep the old cookie path working until the mobile app ships.') { link.composer.insertText(ch); await wait(/[ .,]/.test(ch) ? 46 : 30); }
+  await wait(350);
+  await move(send, 650); await wait(150); await click(send);
+  // 3. the mission arrives at the top of the sidebar, and the Captain thinks
   await tween(cur, { o: 0 }, 200);
-  await tween(cam, { x: 960, y: 520, s: 1.6 }, 1000);
-  key('k', true); await wait(500);
-  const inp = $('.cs-ps input'), set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-  for (const ch of 'pricing') { set.call(inp, inp.value + ch); inp.dispatchEvent(new Event('input', { bubbles: true })); await wait(110); }
-  await wait(900);
-  inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  await wait(300);
-  const m2 = [...document.querySelectorAll('.cs-mr')].find(b => b.textContent.includes('pricing'));
-  await tween(cam, { x: 600, y: at(m2).y + 90, s: 1.95 }, 1100);
-  await wait(900);
-  // 6. budget, roster and autonomy
-  await tween(cam, { x: 560, y: 845, s: 2.3 }, 1100);
-  const risk = findBtn('On risk', $('.cs-au'));
-  cur.x = at(risk).x + 160; cur.y = at(risk).y + 60; await tween(cur, { o: 1 }, 150);
-  await move(risk, 700); await wait(200); await click(risk);
-  await wait(500);
-  const tests = $('.cs-rt[data-tip=Tests]'); await move(tests, 700, 2, 6);
-  await wait(1100);
-  // 7. collapse to the rail and back
+  await look(560, 360, 2.05, 1100);
+  await wait(1500);
+  // 4. the plan, in the thread
+  await look(1060, 520, 1.6, 1200);
+  await wait(2300);
+  // 5. the swarm starts: cells light, the count ticks
+  await look(560, 380, 2.2, 1100);
+  cur.x = 700; cur.y = 470; await tween(cur, { o: 1 }, 160);
+  const row = () => document.querySelector(`.cs-mr[data-m="${missionId}"]`);
+  await move(row(), 800, 30, 0); await wait(200); await click(row());
+  await tween(cur, { x: cur.x + 260, y: cur.y + 210 }, 700);
+  await look(560, 470, 2.1, 1500);
+  await wait(1700);
+  // 6. an agent needs you; you answer in the sidebar and the Captain says so in the thread
+  sim.ask('tests', missionId); if (!sim.get().queue.length) sim.ask(null, missionId);
+  await look(560, 330, 2.2, 900);
+  await wait(1000);
+  const yes = $('.cs-q[data-on] .cs-b.pr'); await move(yes, 850); await wait(250); await click(yes);
+  await tween(cur, { o: 0 }, 220);
+  await look(1060, 560, 1.6, 1200);
+  await wait(1400);
+  // 7. collapse to the rail: the Captain and every mission, in 60 px
+  key('\\', true);
+  await look(620, 470, 1.85, 1000);
+  const helm = $('.cs-rail .cs-rc');
+  cur.x = at(helm).x + 160; cur.y = at(helm).y + 70; await tween(cur, { o: 1 }, 150);
+  await move(helm, 650, 2, 4); await wait(1100);
+  const ring = document.querySelectorAll('.cs-rail .cs-ib')[3]; if (ring) { await move(ring, 500, 2, 4); await wait(900); }
   await tween(cur, { o: 0 }, 150);
   key('\\', true);
-  await tween(cam, { x: 520, y: 420, s: 2.2 }, 900);
-  const glyph = document.querySelectorAll('.cs-rail .cs-ib')[4] || document.querySelectorAll('.cs-rail .cs-ib')[2];
-  cur.x = at(glyph).x + 120; cur.y = at(glyph).y + 40; await tween(cur, { o: 1 }, 150);
-  await move(glyph, 600, 2, 4); await wait(1100);
-  await tween(cur, { o: 0 }, 150);
-  key('\\', true);
-  // 8. dark, and a thousand agents
-  await wait(500);
-  document.body.classList.add('dark'); window.__theme('dark');
-  push(createSim({ seed: 3, missions: 50, agents: 20, story: false, cap: 5000, spent: 812.4, ask: .004, autonomy: 'risk', ages: Array.from({ length: 50 }, (_, i) => (i * 7919) % 30000), history: 120 }));
-  await tween(cam, { x: 760, y: 560, s: 1.6 }, 1300);
-  await tween(cam, { x: 600, y: 660, s: 2 }, 4200);
-  await wait(400);
+  // 8. dark, while the swarm finishes and the Captain merges
+  await look(960, 600, 1.3, 1300);
+  document.body.classList.add('dark'); setTheme('dark'); link.setTheme('dark');
+  await wait(1200);
+  for (let i = 0; i < 140 && sim.get().missions.some(m => m.id === missionId && m.state !== 'done'); i++) await wait(100);
+  await look(1000, 560, 1.55, 1600);
+  await wait(2600);
   window.__done = true;
 };
 </script>
