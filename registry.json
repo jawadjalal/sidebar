@@ -1,0 +1,90 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "captain",
+  "homepage": "https://captain-sidebar.vercel.app/docs",
+  "items": [
+    {
+      "author": "Jawad Jalal",
+      "homepage": "https://captain-sidebar.vercel.app/docs",
+      "name": "captain-sidebar",
+      "type": "registry:block",
+      "title": "Captain sidebar",
+      "description": "A sidebar for talking to one Captain, an agent that plans the work and runs swarms of agents: its live state, what needs you, missions with their swarms, history, budget and autonomy. Headless core plus composable parts.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "captain-sidebar.js",
+          "type": "registry:file",
+          "target": "components/captain/captain-sidebar.js"
+        },
+        {
+          "path": "captain-sidebar.d.ts",
+          "type": "registry:file",
+          "target": "components/captain/captain-sidebar.d.ts"
+        },
+        {
+          "path": "captain-core.js",
+          "type": "registry:file",
+          "target": "components/captain/captain-core.js"
+        },
+        {
+          "path": "captain-core.d.ts",
+          "type": "registry:file",
+          "target": "components/captain/captain-core.d.ts"
+        },
+        {
+          "path": "tokens.css",
+          "type": "registry:file",
+          "target": "components/captain/tokens.css"
+        }
+      ]
+    },
+    {
+      "author": "Jawad Jalal",
+      "homepage": "https://captain-sidebar.vercel.app/docs",
+      "name": "captain-ai-sdk",
+      "type": "registry:hook",
+      "title": "Captain sidebar: Vercel AI SDK adapter",
+      "description": "useCaptainChat(useChat()) turns UIMessages into missions and agents, approvals into Needs you, and answers back into addToolApprovalResponse and addToolOutput.",
+      "dependencies": [
+        "ai",
+        "@ai-sdk/react"
+      ],
+      "registryDependencies": [
+        "https://captain-sidebar.vercel.app/r/captain-sidebar.json"
+      ],
+      "files": [
+        {
+          "path": "adapters/ai-sdk.js",
+          "type": "registry:file",
+          "target": "components/captain/adapters/ai-sdk.js"
+        },
+        {
+          "path": "adapters/ai-sdk.d.ts",
+          "type": "registry:file",
+          "target": "components/captain/adapters/ai-sdk.d.ts"
+        }
+      ]
+    },
+    {
+      "author": "Jawad Jalal",
+      "homepage": "https://captain-sidebar.vercel.app/docs",
+      "name": "captain-sidebar-css",
+      "type": "registry:style",
+      "title": "Captain sidebar: CSS and Tailwind theme",
+      "description": "The sidebar CSS as a file (for injectStyles={false}) and the --captain-* tokens as a Tailwind v4 theme.",
+      "files": [
+        {
+          "path": "captain-sidebar.css",
+          "type": "registry:file",
+          "target": "components/captain/captain-sidebar.css"
+        },
+        {
+          "path": "tailwind.css",
+          "type": "registry:file",
+          "target": "components/captain/tailwind.css"
+        }
+      ]
+    }
+  ]
+}

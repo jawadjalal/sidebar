@@ -1,3 +1,4 @@
+// @ts-nocheck -- the types are in captain-core.d.ts
 'use client';
 /*! captain-sidebar/core · MIT · https://github.com/jawadjalal/sidebar
    The headless core of the Captain sidebar: state, keyboard, search and announcements, with no markup and no styles.
@@ -148,7 +149,11 @@ export function useCaptainSidebar(props) {
   useEffect(() => { if (props.layout !== lastLayout.current) { lastLayout.current = props.layout; if (props.layout === 'rail' || props.layout === 'panel') setCollapsed(props.layout === 'rail'); } }, [props.layout]);
 
   const openSet = useMemo(() => new Set(open || []), [open]);
-  const toggle = useCallback((id, v) => setOpen(o => { const s = new Set(o || []), on = v ?? !s.has(id); if (on) s.add(id); else s.delete(id); return [...s]; }), [setOpen]);
+  // Until you open or close a mission yourself, the one that needs you (else the first) opens as missions arrive.
+  const touched = useRef(props.defaultOpen !== undefined);
+  const lead = firstOpen(missions)[0];
+  useEffect(() => { if (!touched.current && props.open === undefined && lead && !openSet.has(lead)) setOpen(o => [...(o || []), lead]); }, [lead]);
+  const toggle = useCallback((id, v) => { touched.current = true; setOpen(o => { const s = new Set(o || []), on = v ?? !s.has(id); if (on) s.add(id); else s.delete(id); return [...s]; }); }, [setOpen]);
   const resolve = useCallback((q, a) => {
     setLeaving(o => ({ ...o, [q.id]: 1 }));
     setTimeout(() => { props.onResolve?.(q, a); setLeaving(o => { const n = { ...o }; delete n[q.id]; return n; }); }, reduced ? 0 : 300);
@@ -178,7 +183,8 @@ export function useCaptainSidebar(props) {
 export function rovingKeyDown(e, root, { selector = '[data-k]', onToggle, onMenu, onEscape } = {}) {
   const t = e.target;
   if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.closest('[role=menu],[role=dialog][aria-modal=true]')) return;
-  const items = () => [...root.querySelectorAll(selector)].filter(x => x.offsetParent !== null && x.tabIndex >= 0);
+  const shown = x => (typeof x.checkVisibility === 'function' ? x.checkVisibility() : !x.closest('[hidden],[inert]'));
+  const items = () => [...root.querySelectorAll(selector)].filter(x => (x.tabIndex >= 0 || x.dataset.k === 'a') && shown(x));
   const rtl = getComputedStyle(root).direction === 'rtl';
   const k = e.key;
   if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Home' || k === 'End') {

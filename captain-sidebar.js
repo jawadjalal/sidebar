@@ -1,5 +1,5 @@
-'use client';
 // @ts-nocheck -- the types are in captain-sidebar.d.ts
+'use client';
 /*! captain-sidebar 0.2.0 · MIT · https://github.com/jawadjalal/sidebar
    A sidebar for talking to one Captain: an agent that plans the work and runs swarms of agents.
    The styled layer: markup, CSS, icons and the Captain's mark, on the headless core in captain-core.js. */
@@ -178,7 +178,7 @@ function Ring({ m, c, s = 14 }) {
       : k === 'done' ? h('path', { key: 'ck', className: 'ck', d: 'M5.5 8.2 7.2 9.9 10.5 6.3', pathLength: 1 }) : null);
 }
 // a number that rolls in when it changes
-const num = v => h('span', { key: 'n' + v, className: 'cs-num' }, v);
+const num = (v, k = '') => h('span', { key: k + 'n' + v, className: 'cs-num' }, v);
 
 /* ---------- helpers ---------- */
 const money = v => '$' + (v || 0).toFixed(2);
@@ -254,21 +254,23 @@ function AgentList({ agents, api, label }) {
   return h('div', { className: 'cs-al', role: 'group', 'aria-label': label, style: { height: Math.min(n, 8) * rh }, onScroll: win ? ev => setTop(ev.currentTarget.scrollTop) : undefined },
     h('div', { style: { height: n * rh } }, agents.slice(s, e).map((a, i) => h(AgentRow, { key: a.id, a, y: (s + i) * rh, api, i: Math.min(i, 10), fresh }))));
 }
+// Which mission actions the app supports: missionActions, else all of them when onMissionAction is set, else none.
+const actionsOf = p => { const l = p.missionActions ?? (p.onMissionAction ? ['pause', 'add', 'stop'] : []); return { pause: l.includes('pause'), add: l.includes('add'), stop: l.includes('stop'), any: l.length > 0 }; };
 function MissionBody({ m, api }) {
   const sorted = useMemo(() => m.agents.slice().sort((a, b) => ORD[a.state] - ORD[b.state]), [m.agents]);
-  const act = a => api.p.onMissionAction?.(m.id, a);
+  const act = a => api.p.onMissionAction?.(m.id, a), can = actionsOf(api.p);
+  const ctl = [can.pause && h('button', { key: 'p', className: 'cs-t', 'data-k': 1, onClick: () => act(m.paused ? 'resume' : 'pause') }, h(Ic, { i: m.paused ? 'play' : 'pause', s: 14 }), m.paused ? 'Resume' : 'Pause'),
+    can.stop && h('button', { key: 's', className: 'cs-t', 'data-k': 1, onClick: () => act('stop') }, h(Ic, { i: 'stop', s: 14 }), 'Stop'),
+    m.cost != null && h('span', { key: 'c', className: 'cs-cost' }, money(m.cost))].filter(Boolean);
   return h(Fragment, null, sorted.length ? h(AgentList, { agents: sorted, api, label: `Agents on ${m.title}` }) : h('div', { className: 'cs-empty' }, 'The Captain is still planning this one.'),
-    h('div', { className: 'cs-mc' },
-      h('button', { className: 'cs-t', 'data-k': 1, onClick: () => act(m.paused ? 'resume' : 'pause') }, h(Ic, { i: m.paused ? 'play' : 'pause', s: 14 }), m.paused ? 'Resume' : 'Pause'),
-      h('button', { className: 'cs-t', 'data-k': 1, onClick: () => act('stop') }, h(Ic, { i: 'stop', s: 14 }), 'Stop'),
-      h('span', { className: 'cs-cost' }, money(m.cost))));
+    ctl.length ? h('div', { className: 'cs-mc' }, ctl) : h('div', { className: 'cs-mc0' }));
 }
 const MissionRow = memo(function MissionRow({ m, open, sel, api, dark, accent }) {
   const c = useMemo(() => count(m.agents), [m.agents]), shown = useLatch(open, 520), ref = useRef(null);
   useLE(() => { if (api.late()) grow(ref.current, 620); }, []);
   const sm = summarize(m);
-  const meta = sm.kind === 'done' ? h(Fragment, null, 'Done, ', num(c.n), ' agents') : sm.kind === 'needs' ? h('em', null, num(c.needs), ` need${c.needs > 1 ? '' : 's'} you`)
-    : sm.kind === 'failed' ? h(Fragment, null, num(c.done), ' of ', num(c.n), ' done, ', h('i', null, num(c.failed), ' retrying')) : sm.kind === 'progress' ? h(Fragment, null, num(c.done), ' of ', num(c.n), ' done') : h('span', { key: sm.state, className: 'cs-in' }, sm.text);
+  const meta = sm.kind === 'done' ? h(Fragment, { key: 'done' }, 'Done, ', num(c.n, 't'), ' agents') : sm.kind === 'needs' ? h('em', null, num(c.needs), ` need${c.needs > 1 ? '' : 's'} you`)
+    : sm.kind === 'failed' ? h(Fragment, null, num(c.done, 'd'), ' of ', num(c.n, 't'), ' done, ', h('i', null, num(c.failed, 'f'), ' retrying')) : sm.kind === 'progress' ? h(Fragment, null, num(c.done, 'd'), ' of ', num(c.n, 't'), ' done') : h('span', { key: sm.state, className: 'cs-in' }, sm.text);
   return h('div', { ref, className: 'cs-m', 'data-open': open ? '' : undefined },
     h('button', { className: 'cs-r cs-mr', 'data-k': 1, 'data-m': m.id, 'aria-expanded': open, 'aria-current': sel || undefined, onClick: () => api.toggle(m.id), onContextMenu: e => { e.preventDefault(); api.menu(m, e.clientX, e.clientY); } },
       h(Swarm, { agents: m.agents, c, dark, accent }),
@@ -320,9 +322,9 @@ export function SidebarCaptain() {
   if (mode === 'sheet') return null;
   const c = p.captain || {}, s = c.state || 'idle', sel = p.selected === 'captain';
   return h('div', { className: 'cs-cap', 'data-s': s },
-    h('button', { className: 'cs-r cs-hero', 'data-k': 1, 'data-cap': 1, 'aria-current': sel || undefined, 'aria-label': `${c.name || 'Captain'}, ${(STATES[s] || s).toLowerCase()}`, onClick: () => p.onOpen?.('captain', 'captain') },
+    h('button', { className: 'cs-r cs-hero', 'data-k': 1, 'data-cap': 1, 'aria-current': sel || undefined, onClick: () => p.onOpen?.('captain', 'captain') },
       h(Helm, { s, size: 48 }),
-      h('span', { className: 'cs-hn' }, h('span', { className: 'n' }, c.name || 'Captain'), h('span', { className: 'st' }, h('span', { key: s, className: 'cs-in' }, STATES[s] || s))),
+      h('span', { className: 'cs-hn' }, h('span', { className: 'n' }, c.name || 'Captain', h('span', { className: 'cs-sr' }, ', ')), h('span', { className: 'st' }, h('span', { key: s, className: 'cs-in' }, STATES[s] || s))),
       h(Elapsed, { since: BUSY[s] || s === 'waiting' || s === 'asking' ? c.since : 0 })),
     c.line && s !== 'asking' ? h('div', { className: 'cs-cl', 'aria-hidden': true },
       h('span', { key: s + c.line.replace(/[\d$.,]+/g, '#'), className: 'cs-line', style: { '--n': Math.min(c.line.length, 64) } }, c.line)) : null);
@@ -403,17 +405,19 @@ export function SidebarFooter() {
   const { p, api } = useSidebar();
   const b = p.budget || { spent: 0, cap: 0 }, pct = b.cap ? b.spent / b.cap : 0, on = p.roster || Object.keys(TYPES), au = p.autonomy || 'ask';
   const per = useMemo(() => { const o = {}; for (const m of p.missions || []) for (const a of m.agents) if (a.state !== 'done') o[a.type] = (o[a.type] || 0) + 1; return o; }, [p.missions]);
+  const showBudget = !!p.budget, showAuto = p.autonomy !== undefined || !!p.onAutonomyChange;
+  if (!showBudget && !showAuto && !p.showRoster && !p.simulated) return null;
   const pop = (e, label, items) => { const r = e.currentTarget.getBoundingClientRect(), R = api.root.current.getBoundingClientRect(); api.setMenu({ label, x: Math.max(8, Math.min(r.left - R.left, R.width - 228)), b: R.bottom - r.top + 6, items }); };
   return h('div', { className: 'cs-f' },
     p.showRoster ? h('div', { className: 'cs-ro' }, Object.keys(TYPES).map(t => h('button', { key: t, className: 'cs-rt' + (on.includes(t) ? '' : ' off'), 'data-tip': TYPES[t][0], 'aria-label': `${TYPES[t][0]}: ${per[t] || 0} working`, 'aria-haspopup': 'menu', 'data-k': 1,
       onClick: e => pop(e, 'Roster', Object.keys(TYPES).map(k => ({ label: TYPES[k][0], icon: h(Mark, { type: k, s: 12 }), sub: per[k] || 0, on: on.includes(k), multi: 1, keep: 0, run: () => p.onRosterChange?.(on.includes(k) ? on.filter(x => x !== k) : [...on, k]) }))) },
       h(Mark, { type: t, work: per[t] > 0, s: 16 }), h('span', { 'aria-hidden': true }, per[t] || '')))) : null,
-    h('div', { className: 'cs-fr' },
-      h('button', { className: 'cs-bu', 'data-k': 1, 'aria-haspopup': 'menu', 'aria-label': `Spent ${money(b.spent)}${b.cap ? ` of $${b.cap}` : ''}. Change the cap`, 'data-w': pct >= 1 ? 2 : pct >= .8 ? 1 : 0,
+    showBudget || showAuto ? h('div', { className: 'cs-fr' },
+      showBudget ? h('button', { className: 'cs-bu', 'data-k': 1, 'aria-haspopup': 'menu', 'data-w': pct >= 1 ? 2 : pct >= .8 ? 1 : 0,
         onClick: e => pop(e, 'Budget', [10, 25, 50, 100, 250].map(v => ({ label: `Stop at $${v}`, on: b.cap === v, run: () => p.onBudgetChange?.(v) }))) },
-        h('span', { className: 'cs-bt' }, h('b', null, money(b.spent)), h('span', null, b.cap ? ` of $${b.cap}` : ''), h('span', { className: 'cs-bw' }, pct >= 1 ? 'Swarms paused at the cap' : pct >= .8 ? `${Math.round(pct * 100)}%` : '')),
-        h('span', { className: 'cs-tr', 'aria-hidden': true }, h('i', { style: { transform: `scaleX(${Math.min(1, pct)})` } }))),
-      h('button', { className: 'cs-ab', 'data-k': 1, 'aria-haspopup': 'menu', 'aria-label': `Autonomy: ${AUTO_L[au]}`, onClick: e => pop(e, 'Autonomy', ['ask', 'risk', 'full'].map(a => ({ label: AUTO_L[a], on: au === a, run: () => p.onAutonomyChange?.(a) }))) }, AUTO[au], h(Ic, { i: 'chev', s: 12 }))),
+        h('span', { className: 'cs-bt' }, h('span', { className: 'cs-sr' }, 'Spent '), h('b', null, money(b.spent)), h('span', null, b.cap ? ` of $${b.cap}` : ''), h('span', { className: 'cs-bw' }, pct >= 1 ? 'Swarms paused at the cap' : pct >= .8 ? `${Math.round(pct * 100)}%` : '')),
+        h('span', { className: 'cs-tr', 'aria-hidden': true }, h('i', { style: { transform: `scaleX(${Math.min(1, pct)})` } }))) : h('span', { style: { flex: 1 } }),
+      showAuto ? h('button', { className: 'cs-ab', 'data-k': 1, 'aria-haspopup': 'menu', 'aria-label': `Autonomy: ${AUTO_L[au]}`, onClick: e => pop(e, 'Autonomy', ['ask', 'risk', 'full'].map(a => ({ label: AUTO_L[a], on: au === a, run: () => p.onAutonomyChange?.(a) }))) }, AUTO[au], h(Ic, { i: 'chev', s: 12 })) : null) : null,
     p.simulated ? h('div', { className: 'cs-sim' }, 'Simulated, no agents are running') : null);
 }
 
@@ -475,7 +479,7 @@ export function SidebarRail() {
     missions.length > 9 ? h('span', { className: 'cs-rn' }, '+' + (missions.length - 9)) : null,
     h('span', { style: { flex: 1 } }),
     h('button', { className: 'cs-ib', 'data-tip': 'Search ⌘K', 'aria-label': 'Search', onClick: api.openPal }, h(Ic, { i: 'search' })),
-    h('span', { className: 'cs-rb', 'data-w': p.budget && p.budget.spent >= p.budget.cap * .8 ? 1 : 0, 'aria-label': `Spent ${money(p.budget?.spent || 0)}` }, '$' + Math.round(p.budget?.spent || 0)));
+    p.budget ? h('span', { className: 'cs-rb', 'data-w': p.budget.spent >= p.budget.cap * .8 ? 1 : 0, 'aria-label': `Spent ${money(p.budget.spent)}` }, '$' + Math.round(p.budget.spent)) : null);
 }
 
 /**
@@ -499,12 +503,12 @@ export function SidebarRoot(props) {
     p: props, st, root, setQ: st.setActiveQueue, setMenu, late: () => born.current > 0 && performance.now() - born.current > 500, rh: { compact: 24, regular: 28, comfy: 32 }[density] || 28,
     setRail: st.setCollapsed, toggle: st.toggle, resolve: st.resolve, openPal: () => st.setSearchOpen(true), closePal: () => st.setSearchOpen(false),
     menu: (m, x, y) => {
-      const R = root.current.getBoundingClientRect(), act = a => props.onMissionAction?.(m.id, a);
+      const R = root.current.getBoundingClientRect(), act = a => props.onMissionAction?.(m.id, a), can = actionsOf(props);
       setMenu({ label: m.title, x: Math.min(x - R.left, R.width - 220), y: Math.min(y - R.top, R.height - 200), items: [
         { label: 'Open', icon: h(Ic, { i: 'chev', s: 14 }), run: () => props.onOpen?.('mission', m.id) },
-        { label: m.paused ? 'Resume the swarm' : 'Pause the swarm', icon: h(Ic, { i: m.paused ? 'play' : 'pause', s: 14 }), run: () => act(m.paused ? 'resume' : 'pause') },
-        { label: 'Add agents', icon: h(Ic, { i: 'plus', s: 14 }), sub: m.agents.length, run: () => act('add') }, null,
-        { label: 'Stop the mission', icon: h(Ic, { i: 'stop', s: 14 }), run: () => act('stop') }] });
+        can.pause && { label: m.paused ? 'Resume the swarm' : 'Pause the swarm', icon: h(Ic, { i: m.paused ? 'play' : 'pause', s: 14 }), run: () => act(m.paused ? 'resume' : 'pause') },
+        can.add && { label: 'Add agents', icon: h(Ic, { i: 'plus', s: 14 }), sub: m.agents.length, run: () => act('add') },
+        can.stop && null, can.stop && { label: 'Stop the mission', icon: h(Ic, { i: 'stop', s: 14 }), run: () => act('stop') }].filter(x => x !== false) });
     },
   });
   useLE(() => { if (injectStyles) ensureStyles(); }, [injectStyles]);
@@ -840,7 +844,7 @@ transition:${TV.map(v => v + ' .55s cubic-bezier(.3,.8,.2,1)').join(',')}}
 .cs-ag:hover{background:var(--captain-hover)}
 .cs-ag .n{flex:none;font-weight:var(--captain-weight-strong)}.cs-ag .w{flex:1;min-width:0;color:var(--captain-ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cs-ag .d{color:var(--captain-ink-3)}
 .cs-ag[data-s=done]{opacity:.6}.cs-ag[data-s=needs] .w{color:var(--captain-accent-ink)}.cs-ag[data-s=failed] .w{color:var(--captain-danger)}
-.cs-mc{display:flex;align-items:center;gap:4px;margin-block:4px 8px;margin-inline:44px 0}
+.cs-mc0{height:8px}.cs-mc{display:flex;align-items:center;gap:4px;margin-block:4px 8px;margin-inline:44px 0}
 .cs-t{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 8px;border-radius:var(--captain-radius-chip);color:var(--captain-ink-2);font-size:var(--captain-text-xs);font-weight:var(--captain-weight-strong);transition:background var(--captain-duration-fast),color var(--captain-duration-fast),transform .5s var(--bnc)}
 .cs-t:hover,.cs-t:focus-visible{background:var(--captain-hover);color:var(--captain-ink)}
 .cs-cost{margin-inline-start:auto;padding-inline-end:8px;color:var(--captain-ink-3);font-size:var(--captain-text-xs)}
@@ -906,7 +910,7 @@ h2.cs-h,.cs-hh{margin:0;font:inherit}h2.cs-h{font-size:var(--captain-text-md);fo
 .cs-pg{padding:12px 8px 4px;color:var(--captain-ink-3);font-size:var(--captain-text-xs);font-weight:var(--captain-weight-strong)}
 .cs-pi{cursor:default;display:flex;align-items:center;gap:12px;width:100%;height:36px;padding:0 8px;border-radius:var(--captain-radius-chip);animation:cs-row .36s var(--spr) backwards;animation-delay:calc(var(--i) * 16ms + 70ms);transition:background .1s,transform .45s var(--bnc)}
 .cs-pi[aria-selected=true]{background:var(--captain-hover)}
-.cs-pi .ic{display:grid;place-items:center;width:16px;flex:none;color:var(--captain-ink-2)}.cs-pi .l,.cs-pi .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cs-pi .l{flex:0 1 auto;min-width:0}.cs-pi .k{flex:1 1 0;min-width:0;text-align:end;color:var(--captain-ink-3);font-size:var(--captain-text-xs)}
+.cs-pi .ic{display:grid;place-items:center;width:16px;flex:none;color:var(--captain-ink-2)}.cs-pi .l,.cs-pi .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cs-pi .l{flex:0 1 auto;min-width:0}.cs-pi[data-a] .k{color:var(--captain-ink-2)!important}.cs-pi .k{flex:1 1 0;min-width:0;text-align:end;color:var(--captain-ink-3);font-size:var(--captain-text-xs)}
 .cs-pf{display:flex;gap:16px;padding:8px 16px;color:var(--captain-ink-3);font-size:var(--captain-text-xs);box-shadow:0 -1px 0 var(--captain-rim-soft)}
 /* phones: the sheet */
 .cs[data-layout=sheet]{position:fixed;inset:0;z-index:var(--captain-z-sheet);pointer-events:none}

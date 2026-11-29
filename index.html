@@ -228,7 +228,7 @@ function App() {
   const text = code(cfg, src, lang);
   return h('div', { className: 'page' },
     h('header', { className: 'top' }, h('h1', null, 'Captain sidebar'), h('p', null, 'A sidebar for talking to one agent that plans the work and runs swarms.'),
-      h('nav', null, h('a', { href: 'https://github.com/jawadjalal/sidebar' }, 'GitHub'), h('a', { href: 'https://jawadjalal.com/composer' }, 'Composer'), h('span', null, 'MIT'))),
+      h('nav', null, h('a', { href: '/docs' }, 'Docs'), h('a', { href: 'https://github.com/jawadjalal/sidebar' }, 'GitHub'), h('a', { href: 'https://jawadjalal.com/composer' }, 'Composer'), h('span', null, 'MIT'))),
     h('div', { className: 'grid' },
       h('div', null,
         h('div', { className: 'win', style: { '--pad': pad + 'px' } },

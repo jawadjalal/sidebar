@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captain sidebar docs</title>
+<meta name="description" content="Install, quick start, the Vercel AI SDK adapter, every part and prop, theming, accessibility and recipes for the Captain sidebar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react-dom/client":"https://esm.sh/react-dom@18.3.1/client"}}</script>
+<style>
+:root{--bg:#F4F4F2;--ink:#171717;--i2:#5E5E5C;--i3:#6F6F6D;--ln:rgba(0,0,0,.08);--wl:rgba(0,0,0,.04);--ws:inset 0 1px 2px rgba(0,0,0,.08),inset 0 0 0 .5px rgba(0,0,0,.07);--win:#FCFCFB;--sh:0 0 0 .5px rgba(0,0,0,.08),0 30px 80px -40px rgba(0,0,0,.3);--hl:#2F5BFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0E0F11;--ink:#EDEDEB;--i2:#A9A9A6;--i3:#8E8E8B;--ln:rgba(255,255,255,.09);--wl:rgba(0,0,0,.35);--ws:inset 0 1px 2px rgba(0,0,0,.5),inset 0 0 0 .5px rgba(255,255,255,.06);--win:#16171A;--sh:0 0 0 .5px rgba(255,255,255,.07),0 30px 80px -30px rgba(0,0,0,.8);--hl:#8EA6FF}}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--captain-font);letter-spacing:-.006em;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--ln)}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:none;background:var(--wl);border-radius:4px}
+.top{display:flex;align-items:baseline;gap:16px;max-width:1200px;margin:0 auto;padding:24px 24px 0}
+.top b{font-weight:550}
+.top nav{margin-inline-start:auto;display:flex;gap:20px;color:var(--i2);font-size:14px}
+.top nav a{text-decoration:none}.top nav a:hover{color:var(--ink)}
+.wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px;max-width:1200px;margin:0 auto;padding:32px 24px 96px}
+.toc{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.toc a{color:var(--i2);text-decoration:none;padding:4px 0}.toc a:hover,.toc a[aria-current]{color:var(--ink)}
+main{max-width:780px;min-width:0}
+h1{font-size:32px;line-height:40px;font-weight:550;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:22px;line-height:32px;font-weight:550;letter-spacing:-.015em;margin:64px 0 12px}
+h3{font-size:16px;line-height:24px;font-weight:550;margin:32px 0 8px}
+p,li{color:var(--i2);margin:0 0 12px}p b,li b{color:var(--ink);font-weight:550}
+ul,ol{padding-inline-start:20px;margin:0 0 12px}
+.lede{font-size:17px;line-height:28px;color:var(--i2);max-width:640px}
+code{font:13px/1.5 'JetBrains Mono',ui-monospace,monospace;color:var(--ink)}
+p code,li code,td code{padding:1px 4px;border-radius:4px;background:var(--wl)}
+.code{position:relative;margin:12px 0 20px}
+pre{margin:0;padding:16px 18px;border-radius:10px;background:var(--wl);box-shadow:var(--ws);overflow:auto}
+pre code{font-size:12.5px;line-height:1.65;white-space:pre}
+pre .c{color:var(--i3)}
+.copy{position:absolute;top:8px;inset-inline-end:8px;height:28px;padding:0 10px;border:0;border-radius:6px;background:var(--win);color:var(--i2);font:500 12px var(--captain-font);cursor:pointer;box-shadow:0 0 0 .5px var(--ln)}
+.copy:hover{color:var(--ink)}
+.cap{font-size:13px;color:var(--i3);margin:-12px 0 20px}
+table{width:100%;border-collapse:collapse;margin:8px 0 24px;font-size:14px}
+th{text-align:start;font-weight:550;color:var(--ink);padding:8px 12px 8px 0;border-bottom:1px solid var(--ln)}
+td{vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--ln);color:var(--i2)}
+td:first-child{white-space:nowrap}td:first-child code{color:var(--ink)}
+.demo{display:grid;grid-template-columns:296px minmax(0,1fr);gap:24px;align-items:start;margin:32px 0 8px}
+.stage{height:600px;border-radius:16px;background:var(--win);box-shadow:var(--sh);padding:8px;overflow:hidden}
+.facts{display:flex;flex-direction:column;gap:16px;padding-top:8px}
+.facts div b{display:block;color:var(--ink);font-weight:550}
+.facts div span{color:var(--i2);font-size:14px}
+.nums{display:flex;flex-wrap:wrap;gap:8px 28px;margin:16px 0 0;font-size:14px;color:var(--i2)}.nums b{color:var(--ink);font-weight:550}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+kbd{font:12px 'JetBrains Mono',monospace;padding:1px 5px;border-radius:4px;background:var(--wl);box-shadow:var(--ws);color:var(--ink)}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;gap:0}.toc{display:none}.demo{grid-template-columns:1fr}.stage{max-width:320px}.two{grid-template-columns:1fr}td:first-child{white-space:normal}}
+@media (max-width:560px){.top{flex-wrap:wrap;padding:16px 16px 0}.top nav{margin:0;width:100%}.wrap{padding:24px 16px 64px}h1{font-size:28px;line-height:36px}table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<header class="top"><b>Captain sidebar</b><nav aria-label="Site"><a href="../">Playground</a><a href="https://github.com/jawadjalal/sidebar">GitHub</a><a href="https://github.com/jawadjalal/composer">Composer</a></nav></header>
+<div class="wrap">
+<nav class="toc" aria-label="On this page">
+  <a href="#install">Install</a><a href="#start">Quick start</a><a href="#ai-sdk">With the AI SDK</a><a href="#parts">Parts</a><a href="#props">Props</a><a href="#data">Data</a><a href="#headless">Headless core</a><a href="#theming">Theming</a><a href="#a11y">Accessibility</a><a href="#recipes">Recipes</a><a href="#quality">Tests and size</a>
+</nav>
+<main>
+<h1>Captain sidebar</h1>
+<p class="lede">A sidebar for apps where you talk to one agent, the Captain, and it plans the work and runs swarms of agents for you. It shows the Captain's live state, what needs you, every mission with its swarm, the history, the budget and how much the Captain may do alone.</p>
+<div class="demo">
+  <div class="stage" id="demo" aria-label="Live demo"></div>
+  <div class="facts">
+    <div><b>Drops into a shadcn project</b><span>One command, seven files you own. No package to install, React is the only dependency.</span></div>
+    <div><b>Speaks the AI SDK</b><span><code>useCaptainChat(useChat())</code> turns tool calls into agents and approvals into Needs you.</span></div>
+    <div><b>Headless core, composable parts</b><span>Use the whole sidebar, rearrange its parts, or build your own markup on the core.</span></div>
+    <div><b>Accessible</b><span>Zero axe violations in every theme and layout, full keyboard, announcements for screen readers, right to left.</span></div>
+    <div><b>Fast at scale</b><span>1,000 agents in 50 missions at 57 fps. The demo here is a simulation; no model is called.</span></div>
+  </div>
+</div>
+
+<h2 id="install">Install</h2>
+<h3>shadcn</h3>
+<p>The sidebar and the AI SDK adapter, into <code>components/captain/</code>:</p>
+<div class="code"><pre><code>npx shadcn@latest add https://captain-sidebar.vercel.app/r/captain-ai-sdk.json</code></pre></div>
+<p>Only the sidebar, without the adapter:</p>
+<div class="code"><pre><code>npx shadcn@latest add https://captain-sidebar.vercel.app/r/captain-sidebar.json</code></pre></div>
+<p>The CSS as a file and the tokens as a Tailwind v4 theme, if you would rather not have styles injected:</p>
+<div class="code"><pre><code>npx shadcn@latest add https://captain-sidebar.vercel.app/r/captain-sidebar-css.json</code></pre></div>
+<p>The files are plain ES modules with <code>.d.ts</code> types beside them, so they work in TypeScript projects with <code>checkJs</code> on, and in JavaScript ones. Every file starts with <code>'use client'</code>.</p>
+<h3>Copy and paste</h3>
+<p>Two files are enough: <a href="../captain-sidebar.js"><code>captain-sidebar.js</code></a> and <a href="../captain-core.js"><code>captain-core.js</code></a>. Add <a href="../captain-sidebar.d.ts"><code>captain-sidebar.d.ts</code></a> and <a href="../captain-core.d.ts"><code>captain-core.d.ts</code></a> for types and <a href="../adapters/ai-sdk.js"><code>adapters/ai-sdk.js</code></a> for the AI SDK. The CSS and the tokens are inside and go into <code>&lt;head&gt;</code> on first render.</p>
+<h3>npm</h3>
+<p>Not published yet. The repository is set up for it (exports, types, changesets).</p>
+
+<h2 id="start">Quick start</h2>
+<p>Any data you have, in the shape below. Every handler is optional; leave one out and its control is hidden or inert.</p>
+<div class="code"><pre><code>'use client';
+import { CaptainSidebar } from '@/components/captain/captain-sidebar';
+
+export function AppSidebar({ data }) {
+  return (
+    &lt;CaptainSidebar
+      captain={{ name: 'Captain', state: 'delegating', line: 'Running 12 agents on passkeys' }}
+      missions={data.missions}
+      queue={data.queue}
+      history={data.history}
+      budget={{ spent: 8.4, cap: 50 }}
+      autonomy="ask"
+      onResolve={(item, answer) =&gt; api.answer(item.id, answer)}
+      onMissionAction={(id, action) =&gt; api.mission(id, action)}
+      onAutonomyChange={(a) =&gt; api.setAutonomy(a)}
+    /&gt;
+  );
+}</code></pre></div>
+
+<h2 id="ai-sdk">With the AI SDK</h2>
+<p><code>useCaptainChat</code> takes what <code>useChat</code> returns and gives back the sidebar's props. Each user message is a mission, each tool call under it is an agent (typed from the tool's name), and each <code>approval-requested</code> tool part waits in Needs you. Approving calls <code>addToolApprovalResponse</code>; stopping a mission calls <code>stop()</code>.</p>
+<div class="code"><pre><code>'use client';
+import { useChat } from '@ai-sdk/react';
+import { DefaultChatTransport, lastAssistantMessageIsCompleteWithApprovalResponses } from 'ai';
+import { CaptainSidebar } from '@/components/captain/captain-sidebar';
+import { useCaptainChat } from '@/components/captain/adapters/ai-sdk';
+
+export function Chat() {
+  const chat = useChat({
+    transport: new DefaultChatTransport({ api: '/api/chat' }),
+    <span class="c">// after you approve in the sidebar, the chat sends the answer back on its own</span>
+    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
+  });
+  const captain = useCaptainChat(chat);
+  return (
+    &lt;div className="flex h-dvh"&gt;
+      &lt;CaptainSidebar {...captain} /&gt;
+      &lt;Thread messages={chat.messages} onSend={(text) =&gt; chat.sendMessage({ text })} /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<p>On the server, any route that streams UI messages works. Tools that need approval come through as <code>tool-approval-request</code> parts. To continue the same assistant message after an approval, pass <code>originalMessages</code>:</p>
+<div class="code"><pre><code>const stream = createUIMessageStream({
+  originalMessages: messages,
+  execute: async ({ writer }) =&gt; { <span class="c">/* stream text, tool calls and approval requests */</span> },
+});
+return createUIMessageStreamResponse({ stream });</code></pre></div>
+<p>Options: <code>ask</code> lists client-side tools whose input <code>{ question, options }</code> becomes a question in Needs you (answered with <code>addToolOutput</code>). <code>agent(part, toolName)</code> names and types agents. <code>keep: 'all'</code> keeps finished missions in the list instead of moving them to history. Messages with <code>metadata.cost</code> fill the budget. A server can also stream <code>data-agent</code> parts (<code>{ id, type, state, step }</code>) for sub-agents that are not tool calls.</p>
+<p>A complete, working app is in <a href="https://github.com/jawadjalal/sidebar/tree/main/examples/t3"><code>examples/t3</code></a>: a stock create-t3-app with the registry install, a streaming route (Morph when <code>MORPH_API_KEY</code> is set, scripted otherwise) and an approval round trip.</p>
+
+<h2 id="parts">Parts</h2>
+<p><code>&lt;CaptainSidebar /&gt;</code> is <code>&lt;Sidebar.Root&gt;</code> with the default parts. Give Root children to rearrange it, leave parts out, or add your own sections. Collapsed, Root always shows the rail; on phones it wraps the children in a bottom sheet.</p>
+<div class="code"><pre><code>import { Sidebar, useSidebar } from '@/components/captain/captain-sidebar';
+
+&lt;Sidebar.Root {...data} onResolve={answer}&gt;
+  &lt;Sidebar.Header /&gt;
+  &lt;Sidebar.Captain /&gt;
+  &lt;Sidebar.Content&gt;
+    &lt;Sidebar.Queue limit={3} /&gt;
+    &lt;Sidebar.Section title="Pinned" count={pins.length}&gt;&lt;Pins /&gt;&lt;/Sidebar.Section&gt;
+    &lt;Sidebar.Missions /&gt;
+  &lt;/Sidebar.Content&gt;
+  &lt;Sidebar.Footer /&gt;
+&lt;/Sidebar.Root&gt;</code></pre></div>
+<table>
+<thead><tr><th>Part</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>Sidebar.Root</code></td><td>The context, the nav landmark, the live log for screen readers, menus and ⌘K. Takes every prop below.</td></tr>
+<tr><td><code>Sidebar.Header</code></td><td>The workspace switcher (a menu when you pass <code>workspaces</code>), search and collapse.</td></tr>
+<tr><td><code>Sidebar.Captain</code></td><td>The Captain's mark at 48 px, its name, its live state with a timer, and one line of what it is doing.</td></tr>
+<tr><td><code>Sidebar.Content</code></td><td>The scrolling middle. With no children it holds Queue, Missions and History.</td></tr>
+<tr><td><code>Sidebar.Queue</code></td><td>What needs you, with its answers inline. <code>limit</code> (default 4) folds the rest behind “Show more”.</td></tr>
+<tr><td><code>Sidebar.Missions</code></td><td>Each mission with its swarm drawn as a square of cells; open one to see its agents, virtualised past 30.</td></tr>
+<tr><td><code>Sidebar.History</code></td><td>Finished missions, folded by default. <code>limit</code> (default 6), then a link to ⌘K.</td></tr>
+<tr><td><code>Sidebar.Section</code></td><td>A titled section in the sidebar's rhythm, for your own content.</td></tr>
+<tr><td><code>Sidebar.Footer</code></td><td>The budget and the autonomy menu, each only when you give it data; the roster with <code>showRoster</code>.</td></tr>
+<tr><td><code>Sidebar.Rail</code></td><td>The 64 px collapsed rail. Root renders it when collapsed.</td></tr>
+<tr><td><code>useSidebar()</code></td><td>Inside Root: <code>{ p, st, mode, dark, accent }</code>, the props, the headless state, <code>'panel' | 'rail' | 'sheet'</code>, the theme.</td></tr>
+</tbody></table>
+
+<h2 id="props">Props</h2>
+<h3>Data</h3>
+<table><thead><tr><th>Prop</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>captain</code></td><td><code>Captain</code></td><td>Its name, state, the one line of what it is doing, and <code>since</code> for the timer.</td></tr>
+<tr><td><code>missions</code></td><td><code>Mission[]</code></td><td>In the order to show them.</td></tr>
+<tr><td><code>queue</code></td><td><code>QueueItem[]</code></td><td>Questions, approvals and conflicts. The first open one shows its answers.</td></tr>
+<tr><td><code>history</code></td><td><code>HistoryItem[]</code></td><td>Newest first.</td></tr>
+<tr><td><code>budget</code></td><td><code>{ spent, cap }</code></td><td>Dollars. Turns amber at 80% and red at the cap. Hidden when absent.</td></tr>
+<tr><td><code>autonomy</code></td><td><code>'ask' | 'risk' | 'full'</code></td><td>Ask first, ask on risky steps, or never. Hidden when absent and there is no handler.</td></tr>
+<tr><td><code>roster</code></td><td><code>AgentType[]</code></td><td>Agent types the Captain may use, with <code>showRoster</code>.</td></tr>
+<tr><td><code>workspace</code>, <code>workspaces</code></td><td><code>{ name, color? }</code></td><td>The current one, and the list for the switcher.</td></tr>
+</tbody></table>
+<h3>Look</h3>
+<table><thead><tr><th>Prop</th><th>Default</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>theme</code></td><td><code>'light'</code></td><td><code>'dark'</code>, <code>'auto'</code> (follows the system), or <code>'inherit'</code> (your <code>.dark</code> or <code>[data-theme]</code> decides).</td></tr>
+<tr><td><code>layout</code></td><td><code>'auto'</code></td><td>A panel on desktop and a bottom sheet under 640 px. <code>'panel'</code>, <code>'rail'</code> or <code>'sheet'</code> to fix it.</td></tr>
+<tr><td><code>density</code></td><td><code>'regular'</code></td><td><code>'compact'</code> (40 px rows) or <code>'comfy'</code> (56 px).</td></tr>
+<tr><td><code>accent</code></td><td><code>#2F5BFF</code></td><td>The one colour, for what needs you.</td></tr>
+<tr><td><code>glass</code></td><td><code>0.6</code></td><td>0 to 1: frosted glass and grain. 0 turns the blur off, the fastest setting.</td></tr>
+<tr><td><code>width</code></td><td><code>296</code></td><td>Panel width in px.</td></tr>
+<tr><td><code>contained</code></td><td><code>false</code></td><td>Position the sheet and ⌘K inside the host instead of the viewport.</td></tr>
+<tr><td><code>dir</code></td><td>page</td><td><code>'rtl'</code> mirrors the layout and the arrow keys.</td></tr>
+<tr><td><code>injectStyles</code></td><td><code>true</code></td><td>False when you load <code>captain-sidebar.css</code> yourself.</td></tr>
+<tr><td><code>label</code>, <code>emptyText</code>, <code>className</code>, <code>style</code></td><td></td><td>The landmark's name, the text with no missions, and the root element's class and style.</td></tr>
+</tbody></table>
+<h3>Behaviour</h3>
+<table><thead><tr><th>Prop</th><th>Default</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>hotkeys</code></td><td><code>true</code></td><td>⌘K search, ⌘J the Captain, ⌘\ collapse (Ctrl on Windows and Linux). Turn off on all but one sidebar per page.</td></tr>
+<tr><td><code>announce</code></td><td><code>true</code></td><td>Say state changes, what needs you and finished missions in a polite live region.</td></tr>
+<tr><td><code>missionActions</code></td><td>all, if handled</td><td>Which of <code>'pause' | 'add' | 'stop'</code> your app supports.</td></tr>
+<tr><td><code>showRoster</code></td><td><code>false</code></td><td>Show the agent types in the footer, with a menu to turn them off.</td></tr>
+<tr><td><code>selected</code></td><td></td><td>The id of the selected item; it gets the row tint and <code>aria-current</code>.</td></tr>
+<tr><td><code>simulated</code></td><td><code>false</code></td><td>A line saying the data is simulated.</td></tr>
+</tbody></table>
+<h3>Controlled or not</h3>
+<p>Each piece of state is controlled when you pass its value and uncontrolled otherwise.</p>
+<table><thead><tr><th>State</th><th>Props</th></tr></thead><tbody>
+<tr><td>Open missions</td><td><code>open</code>, <code>defaultOpen</code>, <code>onOpenChange(ids)</code>. Uncontrolled, the mission that needs you opens until you open or close one yourself.</td></tr>
+<tr><td>The rail</td><td><code>collapsed</code>, <code>defaultCollapsed</code>, <code>onCollapsedChange(collapsed)</code></td></tr>
+<tr><td>⌘K</td><td><code>searchOpen</code>, <code>onSearchOpenChange(open)</code></td></tr>
+<tr><td>History</td><td><code>historyOpen</code>, <code>defaultHistoryOpen</code>, <code>onHistoryOpenChange(open)</code></td></tr>
+</tbody></table>
+<h3>Events</h3>
+<table><thead><tr><th>Prop</th><th>When</th></tr></thead><tbody>
+<tr><td><code>onResolve(item, answer)</code></td><td>You answered something in Needs you. Approvals give <code>'approve' | 'deny'</code>, conflicts <code>'a' | 'b'</code>, questions the option.</td></tr>
+<tr><td><code>onOpen(kind, id)</code></td><td>Open the Captain, a queue item or a mission in your main panel.</td></tr>
+<tr><td><code>onSelect(kind, id)</code></td><td>A mission, history item or agent was chosen.</td></tr>
+<tr><td><code>onMissionAction(id, action)</code></td><td>Pause, resume, add agents or stop. <code>id</code> is <code>'*'</code> for every mission.</td></tr>
+<tr><td><code>onAutonomyChange</code>, <code>onBudgetChange</code>, <code>onRosterChange</code>, <code>onWorkspace</code></td><td>The footer and header menus.</td></tr>
+</tbody></table>
+
+<h2 id="data">Data</h2>
+<div class="code"><pre><code>type CaptainState = 'idle' | 'thinking' | 'planning' | 'delegating' | 'waiting' | 'asking'
+                  | 'reviewing' | 'merging' | 'done' | 'paused' | 'offline';
+interface Captain  { name?: string; state: CaptainState; line?: string; since?: number }
+interface Mission  { id: string; title: string; state: CaptainState; agents: Agent[]; paused?: boolean; cost?: number }
+interface Agent    { id: string; type: AgentType; state: 'queued' | 'working' | 'needs' | 'failed' | 'done';
+                     name?: string; step?: string; ms?: number }
+interface QueueItem { id: string; kind: 'question' | 'approval' | 'conflict'; title: string; options?: string[];
+                      mission?: string; from?: { id: string; type: AgentType }; vs?: { id: string; type: AgentType }; at?: number }
+interface HistoryItem { id: string; title: string; outcome: 'merged' | 'shipped' | 'stopped' | 'failed';
+                        detail?: string; agents?: number; cost?: number; at: number }
+<span class="c">// AgentType: 'review' | 'tests' | 'build' | 'research' | 'security' | 'docs' | 'design' | 'ship',</span>
+<span class="c">// or any string, which gets a stable mark and colour of its own.</span></code></pre></div>
+
+<h2 id="headless">Headless core</h2>
+<p><code>captain-core.js</code> has the sidebar's behaviour with no markup and no styles, for your own design system.</p>
+<table><thead><tr><th>Export</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>useCaptainSidebar(props)</code></td><td>Open missions, the rail, ⌘K, history, the active queue item and answering, with the hotkeys bound. Same props as the component.</td></tr>
+<tr><td><code>rovingKeyDown(e, root)</code></td><td>Arrow keys, Home and End over <code>[data-k]</code> items; Left and Right fold missions, mirrored in RTL.</td></tr>
+<tr><td><code>search(data, query)</code></td><td>⌘K's search: every word must match, grouped and ordered.</td></tr>
+<tr><td><code>summarize(mission)</code></td><td>The line under a mission's title, as data: needs you, retrying, progress or state.</td></tr>
+<tr><td><code>describeChanges(prev, next)</code></td><td>What changed, in sentences for a screen reader. <code>useAnnouncer</code> keeps the last few.</td></tr>
+<tr><td><code>useControllable</code>, <code>useMedia</code>, <code>useHotkeys</code></td><td>The small hooks underneath. <code>useMedia</code> renders the same on the server and the first client pass.</td></tr>
+</tbody></table>
+
+<h2 id="theming">Theming</h2>
+<p>Every value is a CSS variable from the shared Captain tokens, the same set the <a href="https://github.com/jawadjalal/composer">composer</a> uses: <code>--captain-ground</code>, <code>-surface</code>, <code>-band</code>, <code>-ink</code>, <code>-ink-2</code>, <code>-ink-3</code>, <code>-rim</code>, <code>-hover</code>, <code>-accent</code>, <code>-primary</code>, <code>-success</code>, <code>-warning</code>, <code>-danger</code>, type sizes, spacing, radii, shadows and motion. The sidebar injects <a href="../tokens.css"><code>tokens.css</code></a> only when your page has not defined <code>--captain-ink</code>, so your values win.</p>
+<div class="code"><pre><code>:root {
+  --captain-font: var(--font-geist-sans), system-ui, sans-serif;
+  --captain-accent: #0A7CFF;
+  --captain-radius: 10px;
+}
+.dark { --captain-band: #121316; }</code></pre></div>
+<div class="two">
+<div><h3>Tailwind v4</h3><p><code>tailwind.css</code> maps the tokens into your theme, so the rest of your app can match the sidebar: <code>bg-captain-band</code>, <code>text-captain-ink-2</code>, <code>rounded-captain</code>, <code>font-captain</code>.</p>
+<div class="code"><pre><code>@import "tailwindcss";
+@import "./captain/tokens.css";
+@import "./captain/tailwind.css";</code></pre></div></div>
+<div><h3>Plain CSS</h3><p>Load the CSS yourself (for a strict CSP, or to bundle it) and turn injection off.</p>
+<div class="code"><pre><code>import './captain/tokens.css';
+import './captain/captain-sidebar.css';
+
+&lt;CaptainSidebar injectStyles={false} /&gt;</code></pre></div></div>
+</div>
+<p>Dark mode follows <code>theme</code>; with <code>theme="inherit"</code> it follows your <code>.dark</code> class or <code>[data-theme=dark]</code>. Colours crossfade when the theme changes, because they are registered with <code>@property</code>.</p>
+
+<h2 id="a11y">Accessibility</h2>
+<table><thead><tr><th>Where</th><th>Pattern</th></tr></thead><tbody>
+<tr><td>Sidebar</td><td>A <code>nav</code> landmark named “Captain”, an <code>h2</code> for each section.</td></tr>
+<tr><td>Missions, history</td><td>Disclosure buttons with <code>aria-expanded</code>; each open mission's agents are a labelled group.</td></tr>
+<tr><td>⌘K</td><td>A modal dialog with a combobox and a grouped listbox, <code>aria-activedescendant</code>; focus returns where it was.</td></tr>
+<tr><td>Menus</td><td><code>menu</code> with <code>menuitem</code>, <code>menuitemradio</code> and <code>menuitemcheckbox</code>; arrows, Home, End, Escape and Tab; focus returns to the button.</td></tr>
+<tr><td>Live changes</td><td>A polite <code>log</code>: the Captain's state, “tests-02 needs you: Keep the cookie?”, finished and new missions. Many at once are rolled into one sentence.</td></tr>
+<tr><td>Phones</td><td>A bottom sheet (<code>dialog</code>) that follows the finger, with 44 px touch targets.</td></tr>
+</tbody></table>
+<table><thead><tr><th>Keys</th><th>Does</th></tr></thead><tbody>
+<tr><td><kbd>⌘K</kbd></td><td>Search missions, agents, history and actions</td></tr>
+<tr><td><kbd>⌘J</kbd></td><td>Focus and open the Captain</td></tr>
+<tr><td><kbd>⌘\</kbd></td><td>Collapse to the rail and back</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd></td><td>Move through the sidebar</td></tr>
+<tr><td><kbd>→</kbd> <kbd>←</kbd></td><td>Open and close a mission (mirrored in right to left)</td></tr>
+<tr><td><kbd>Shift F10</kbd> or <kbd>.</kbd></td><td>A mission's menu</td></tr>
+</tbody></table>
+<p>With <code>prefers-reduced-motion</code> nothing moves: the Captain's mark holds a still pose and every transition is off. Focus is shown as the hover tint, never as a ring.</p>
+
+<h2 id="recipes">Recipes</h2>
+<h3>Keep open missions in the URL</h3>
+<div class="code"><pre><code>const [open, setOpen] = useQueryState('open', parseAsArrayOf(parseAsString).withDefault([]));
+&lt;CaptainSidebar {...data} open={open} onOpenChange={setOpen} /&gt;</code></pre></div>
+<h3>Ask the person a question from a tool</h3>
+<div class="code"><pre><code><span class="c">// a client-side tool with no execute: its input becomes a question in Needs you</span>
+askUser: tool({ inputSchema: z.object({ question: z.string(), options: z.array(z.string()).max(2) }) })
+
+const captain = useCaptainChat(chat, { ask: ['askUser'] });</code></pre></div>
+<h3>Two sidebars on one page</h3>
+<div class="code"><pre><code>&lt;CaptainSidebar {...a} /&gt;
+&lt;CaptainSidebar {...b} hotkeys={false} label="Second Captain" /&gt;</code></pre></div>
+<h3>Your own markup on the core</h3>
+<div class="code"><pre><code>import { useCaptainSidebar, summarize } from '@/components/captain/captain-core';
+
+function MyMissions(props) {
+  const st = useCaptainSidebar(props);
+  return props.missions.map(m =&gt; (
+    &lt;button key={m.id} aria-expanded={st.isOpen(m.id)} onClick={() =&gt; st.toggle(m.id)}&gt;
+      {m.title} · {summarize(m).text}
+    &lt;/button&gt;
+  ));
+}</code></pre></div>
+<h3>Server rendering</h3>
+<p>The sidebar renders on the server and hydrates without mismatches: media queries return the server value on the first client pass. For the App Router, import it from a client component or a server page; the files carry <code>'use client'</code>.</p>
+
+<h2 id="quality">Tests and size</h2>
+<p>CI runs on every pull request: types (including tests that wrong usage fails to compile), unit tests in jsdom, Playwright with axe in light and dark, panel, rail, sheet, right to left, ⌘K and menus open, a size budget, a check that generated files are current, and the T3 example from a clean checkout to a working chat.</p>
+<div class="nums" id="nums"><span>Styled sidebar with core <b>22.3 KB</b> gzip</span><span>Core alone <b>3.1 KB</b></span><span>AI SDK adapter <b>2.6 KB</b></span></div>
+</main>
+</div>
+<script type="module">
+import { createElement as h, useState, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import { CaptainSidebar } from '../captain-sidebar.js';
+import { createSim } from '../fixtures.js';
+for (const b of document.querySelectorAll('.code')) {
+  const btn = document.createElement('button'); btn.className = 'copy'; btn.type = 'button'; btn.textContent = 'Copy';
+  btn.onclick = async () => { try { await navigator.clipboard.writeText(b.querySelector('code').innerText); btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy'), 1400); } catch {} };
+  b.appendChild(btn);
+}
+const sim = createSim({ seed: 7, autoAnswer: 9000 });
+const dark = matchMedia('(prefers-color-scheme: dark)');
+function Demo() {
+  const [d, setD] = useState(sim.get()), [theme, setTheme] = useState(dark.matches ? 'dark' : 'light');
+  useEffect(() => { const off = sim.subscribe(setD); sim.start(); const f = () => setTheme(dark.matches ? 'dark' : 'light'); dark.addEventListener('change', f); return () => { off(); dark.removeEventListener('change', f); }; }, []);
+  return h(CaptainSidebar, { ...d, theme, layout: 'panel', contained: true, hotkeys: false, simulated: true, width: 280, workspace: { name: 'Northwind', color: '#C7F33A' }, label: 'Captain demo',
+    onResolve: (q, a) => sim.resolve(q, a), onMissionAction: (id, a) => sim.action(id, a), onAutonomyChange: a => sim.setAutonomy(a), onBudgetChange: v => sim.setCap(v) });
+}
+createRoot(document.getElementById('demo')).render(h(Demo));
+const links = [...document.querySelectorAll('.toc a')], secs = links.map(a => document.querySelector(a.getAttribute('href')));
+const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { links.forEach(a => a.removeAttribute('aria-current')); links[secs.indexOf(e.target)]?.setAttribute('aria-current', 'true'); } }, { rootMargin: '0px 0px -70% 0px' });
+secs.forEach(s => s && io.observe(s));
+</script>
+</body>
+</html>

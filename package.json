@@ -1,21 +1,49 @@
 {
   "name": "captain-sidebar",
-  "version": "0.1.0",
-  "description": "A sidebar for talking to one Captain: an agent that plans the work and runs swarms of agents. One file, React only.",
+  "version": "0.2.0",
+  "description": "A sidebar for talking to one Captain: an agent that plans the work and runs swarms of agents. A headless core, composable parts, an AI SDK adapter. React only.",
   "license": "MIT",
   "type": "module",
-  "homepage": "https://captain-sidebar.vercel.app",
+  "homepage": "https://captain-sidebar.vercel.app/docs",
   "repository": { "type": "git", "url": "git+https://github.com/jawadjalal/sidebar.git" },
   "main": "captain-sidebar.js",
   "module": "captain-sidebar.js",
   "types": "captain-sidebar.d.ts",
   "exports": {
     ".": { "types": "./captain-sidebar.d.ts", "default": "./captain-sidebar.js" },
+    "./core": { "types": "./captain-core.d.ts", "default": "./captain-core.js" },
+    "./ai-sdk": { "types": "./adapters/ai-sdk.d.ts", "default": "./adapters/ai-sdk.js" },
     "./fixtures": { "types": "./fixtures.d.ts", "default": "./fixtures.js" },
+    "./captain-sidebar.css": "./captain-sidebar.css",
+    "./tokens.css": "./tokens.css",
+    "./tailwind.css": "./tailwind.css",
     "./package.json": "./package.json"
   },
-  "files": ["captain-sidebar.js", "captain-sidebar.d.ts", "fixtures.js", "fixtures.d.ts", "LICENSE"],
+  "files": ["captain-sidebar.js", "captain-sidebar.d.ts", "captain-core.js", "captain-core.d.ts", "adapters", "fixtures.js", "fixtures.d.ts", "captain-sidebar.css", "tokens.css", "tailwind.css", "LICENSE"],
   "peerDependencies": { "react": ">=18" },
-  "sideEffects": false,
-  "keywords": ["sidebar", "agent", "swarm", "orchestrator", "captain", "react"]
+  "sideEffects": ["*.css"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json",
+    "size": "node scripts/size.mjs",
+    "serve": "node scripts/serve.mjs",
+    "changeset": "changeset"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@changesets/cli": "^2.29.7",
+    "@playwright/test": "^1.56.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^18.3.26",
+    "@types/react-dom": "^18.3.7",
+    "esbuild": "^0.25.11",
+    "jsdom": "^26.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "keywords": ["sidebar", "agent", "swarm", "orchestrator", "captain", "react", "shadcn", "ai-sdk"]
 }
