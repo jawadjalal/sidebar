@@ -61,6 +61,14 @@ const items = {
       file('tokens.css', 'components/captain/tokens.css'),
     ],
   },
+  // Pointer to the React redesign now in Captain UI. The vanilla element above keeps its URL.
+  'captain-sidebar-ui': {
+    ...base, name: 'captain-sidebar-ui', type: 'registry:block', title: 'Captain sidebar: React redesign',
+    description: 'The React redesign of the Captain sidebar. It now lives in Captain UI, and this item installs it from there. The vanilla element is captain-sidebar.',
+    dependencies: [],
+    registryDependencies: ['https://captain-ui.vercel.app/r/captain-sidebar.json'],
+    files: [],
+  },
   'captain-ai-sdk': {
     ...base, name: 'captain-ai-sdk', type: 'registry:hook', title: 'Captain sidebar: Vercel AI SDK adapter',
     description: 'useCaptainChat(useChat()) turns UIMessages into missions and agents, approvals into Needs you, and answers back into addToolApprovalResponse and addToolOutput.',
