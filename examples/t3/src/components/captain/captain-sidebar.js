@@ -3,7 +3,7 @@
 /*! captain-sidebar 0.2.0 · MIT · https://github.com/jawadjalal/sidebar
    A sidebar for talking to one Captain: an agent that plans the work and runs swarms of agents.
    The styled layer: markup, CSS, icons and the Captain's mark, on the headless core in captain-core.js. */
-import { createElement as h, createContext, useContext, useId, Fragment, memo, useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
+import { createElement as h, createContext, useContext, useId, Fragment, memo, useState, useEffect, useLayoutEffect, useRef, useMemo, useSyncExternalStore } from 'react';
 import { DOM, STATES, AGENT_STATES as WORD, AGENT_ORDER as ORD, AUTONOMY as AUTO, AUTONOMY_LONG as AUTO_L, count, summarize, search, useMedia, useCaptainSidebar, useAnnouncer, rovingKeyDown, wrap } from './captain-core.js';
 export { STATES, useCaptainSidebar, useAnnouncer, search, summarize, count } from './captain-core.js';
 
@@ -246,10 +246,13 @@ const AgentRow = memo(function AgentRow({ a, y, api, i, fresh }) {
     h(Mark, { type: a.type, work: a.state === 'working', s: 12 }), h('span', { className: 'n' }, a.name || a.id),
     h('span', { className: 'w' }, a.state === 'working' || a.state === 'needs' ? a.step || WORD[a.state] : WORD[a.state]), h('span', { className: 'd' }, a.ms != null ? dur(a.ms) : ''));
 });
+const noSub = () => () => {};
 function AgentList({ agents, api, label }) {
   const [top, setTop] = useState(0), born = useRef(0), rh = api.rh, n = agents.length, win = n > 30;
   if (!born.current) born.current = DOM ? performance.now() : 1;
-  const fresh = DOM && performance.now() - born.current < 450;
+  // false while hydrating, so the server's HTML (no data-in) matches; a list opened later still staggers in
+  const hydrated = useSyncExternalStore(noSub, () => true, () => false);
+  const fresh = hydrated && performance.now() - born.current < 450;
   const s = win ? Math.max(0, Math.floor(top / rh) - 4) : 0, e = win ? Math.min(n, s + 16) : n;
   return h('div', { className: 'cs-al', role: 'group', 'aria-label': label, style: { height: Math.min(n, 8) * rh }, onScroll: win ? ev => setTop(ev.currentTarget.scrollTop) : undefined },
     h('div', { style: { height: n * rh } }, agents.slice(s, e).map((a, i) => h(AgentRow, { key: a.id, a, y: (s + i) * rh, api, i: Math.min(i, 10), fresh }))));

@@ -49,16 +49,8 @@ ${line('--ease-captain-spring', 'ease-spring')}
 const file = (path, target, type = 'registry:file') => ({ path, type, target, content: path.endsWith('.css') && out[path] ? out[path] : rd(path) });
 const base = { $schema: 'https://ui.shadcn.com/schema/registry-item.json', author: 'Jawad Jalal', homepage: SITE + '/docs' };
 const items = {
-  // Now a pointer: installs the Captain UI version. The previous version is kept as captain-sidebar-legacy.
   'captain-sidebar': {
     ...base, name: 'captain-sidebar', type: 'registry:block', title: 'Captain sidebar',
-    description: 'Now installs the Captain UI version of the Captain sidebar. The previous version is captain-sidebar-legacy.',
-    dependencies: [],
-    registryDependencies: ['https://captain-ui.vercel.app/r/captain-sidebar.json'],
-    files: [],
-  },
-  'captain-sidebar-legacy': {
-    ...base, name: 'captain-sidebar-legacy', type: 'registry:block', title: 'Captain sidebar (legacy)',
     description: 'A sidebar for talking to one Captain, an agent that plans the work and runs swarms of agents: its live state, what needs you, missions with their swarms, history, budget and autonomy. Headless core plus composable parts.',
     dependencies: [],
     files: [
@@ -68,6 +60,14 @@ const items = {
       file('captain-core.d.ts', 'components/captain/captain-core.d.ts'),
       file('tokens.css', 'components/captain/tokens.css'),
     ],
+  },
+  // Pointer to the React redesign now in Captain UI. The vanilla element above keeps its URL.
+  'captain-sidebar-ui': {
+    ...base, name: 'captain-sidebar-ui', type: 'registry:block', title: 'Captain sidebar: React redesign',
+    description: 'The React redesign of the Captain sidebar. It now lives in Captain UI, and this item installs it from there. The vanilla element is captain-sidebar.',
+    dependencies: [],
+    registryDependencies: ['https://captain-ui.vercel.app/r/captain-sidebar.json'],
+    files: [],
   },
   'captain-ai-sdk': {
     ...base, name: 'captain-ai-sdk', type: 'registry:hook', title: 'Captain sidebar: Vercel AI SDK adapter',

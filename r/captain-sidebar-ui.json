@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "author": "Jawad Jalal",
+  "homepage": "https://captain-sidebar.vercel.app/docs",
+  "name": "captain-sidebar-ui",
+  "type": "registry:block",
+  "title": "Captain sidebar: React redesign",
+  "description": "The React redesign of the Captain sidebar. It now lives in Captain UI, and this item installs it from there. The vanilla element is captain-sidebar.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://captain-ui.vercel.app/r/captain-sidebar.json"
+  ],
+  "files": []
+}
