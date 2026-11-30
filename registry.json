@@ -9,6 +9,19 @@
       "name": "captain-sidebar",
       "type": "registry:block",
       "title": "Captain sidebar",
+      "description": "Now installs the Captain UI version of the Captain sidebar. The previous version is captain-sidebar-legacy.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://captain-ui.vercel.app/r/captain-sidebar.json"
+      ],
+      "files": []
+    },
+    {
+      "author": "Jawad Jalal",
+      "homepage": "https://captain-sidebar.vercel.app/docs",
+      "name": "captain-sidebar-legacy",
+      "type": "registry:block",
+      "title": "Captain sidebar (legacy)",
       "description": "A sidebar for talking to one Captain, an agent that plans the work and runs swarms of agents: its live state, what needs you, missions with their swarms, history, budget and autonomy. Headless core plus composable parts.",
       "dependencies": [],
       "files": [

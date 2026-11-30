@@ -1,5 +1,14 @@
 # Captain sidebar
 
+## Now in Captain UI
+
+The sidebar is now redesigned in [Captain UI](https://captain-ui.vercel.app), and the install line below installs that version. The previous sidebar is still available as `captain-sidebar-legacy`:
+
+```sh
+npx shadcn@latest add https://captain-sidebar.vercel.app/r/captain-sidebar.json
+npx shadcn@latest add https://captain-sidebar.vercel.app/r/captain-sidebar-legacy.json
+```
+
 A sidebar for agent apps where you talk to one agent, the Captain, and it plans the work and runs swarms of agents for you. The Captain sits at the top with its live state. Below it are what needs you, the missions with their swarms, and the history. The footer holds the budget and the autonomy setting. It works expanded or collapsed to a rail, in light and dark, and becomes a bottom sheet on phones. You can use all of it from the keyboard.
 
 - Docs: https://captain-sidebar.vercel.app/docs
